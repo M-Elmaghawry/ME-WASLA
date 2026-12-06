@@ -4,6 +4,8 @@ Repository: https://github.com/M-Elmaghawry/ME-WASLA
 
 Branch: handoff/wasla-phase2-sanitized
 
+Immutable sanitized implementation commit: [`d6a4ee471fff016cc767b0b0d3f61f58a8ca7f3f`](https://github.com/M-Elmaghawry/ME-WASLA/commit/d6a4ee471fff016cc767b0b0d3f61f58a8ca7f3f). The following documentation commit adds this pin without changing application code. The owner's final publication report records the exact verified remote branch tip, including this handoff document. To reproduce the implementation alone, check out this immutable source commit after cloning.
+
 This branch starts directly from verified public main at e1e19a897e4900e7ee4179ec425bf51295f29ee7. Approved Phase 1A/1B/2 source was transferred through a reviewed manifest and sanitized without importing private development ancestry. Keep the earlier unpublished branches, private commercial records and offline recovery bundle local. The owner's final publication report records the independently verified remote branch tip; git rev-parse HEAD and git ls-remote provide its current exact value.
 
 ## Setup on another computer
