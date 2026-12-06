@@ -1,3 +1,22 @@
+import { localizedPath as buildLocalizedPath, resolveRoute, languageHref } from "./shared/route-paths.mjs";
+
+import { plans } from "./data/plan-catalog.mjs";
+import { priceBooks } from "./data/public-offers.mjs";
+import { assertPublicCatalog } from "./shared/publication.mjs";
+import { requestCopy } from "./data/manual-request-copy.mjs";
+import { resolvePricingState, contextURL, readPreference, savePreference } from "./shared/pricing-state.mjs";
+import { marketControls, planCardsView, comparisonView } from "./ui/pricing-view.mjs";
+import { requestView, bindRequestView } from "./ui/request-view.mjs";
+import { requestContext } from "./config/public-request-config.mjs";
+import { brandLockup } from "./ui/brand-view.mjs";
+assertPublicCatalog(plans, priceBooks);
+const requestCapabilities = await requestContext();
+let preferenceStorage;
+try { preferenceStorage=window.localStorage; } catch { /* Optional preference only. */ }
+const rememberedMarket=readPreference(preferenceStorage);
+let rememberMarket=Boolean(rememberedMarket);
+let pricingState=resolvePricingState(window.location.search,rememberedMarket);
+const requestDraft={fields:{},dirty:false};
 const BASE_URL = import.meta.env.BASE_URL;
 const APP_URLS = {
   login: "",
@@ -5,19 +24,6 @@ const APP_URLS = {
   dashboard: "",
   checkout: "",
   contactEndpoint: "",
-};
-
-const pageSlugs = {
-  home: "",
-  about: "about",
-  features: "features",
-  pricing: "pricing",
-  tutorials: "tutorials",
-  contact: "contact",
-  faq: "faq",
-  privacy: "privacy",
-  terms: "terms",
-  refund: "refund",
 };
 
 const featureCatalog = [
@@ -196,7 +202,6 @@ const copy = {
     lang: "ar",
     dir: "rtl",
     brand: "وصلة",
-    brandLatin: "AI",
     tagline: "وصلة ذكية بينك وبين عملائك",
     nav: { home: "الرئيسية", about: "من نحن", features: "الخدمات والمميزات", pricing: "الأسعار", tutorials: "الشروحات", contact: "اتصل بنا", faq: "الأسئلة الشائعة", login: "تسجيل الدخول", start: "ابدأ الآن", menu: "فتح القائمة", close: "إغلاق القائمة", explore: "استكشف المميزات", allFeatures: "اكتشف المميزات" },
     home: {
@@ -204,7 +209,7 @@ const copy = {
       title: "وصلة ذكية بينك وبين عملائك",
       lead: "استكشف أدوات قيد التحقق لتنظيم محادثات العملاء والردود والتعليقات وأنشطة التسويق.",
       exploreCta: "اكتشف المميزات",
-      contactCta: "تواصل معنا",
+      contactCta: "حالة التواصل",
       concept: "تصوّر توضيحي للمنتج — ليست هذه لقطة شاشة فعلية",
       overview: "كل تواصلك، في صورة أوضح",
       overviewLead: "نعمل على جمع أدوات التواصل والتسويق في تجربة واحدة تساعدك على إدارة عملك بوضوح.",
@@ -223,7 +228,7 @@ const copy = {
       tutorialsLead: "نبني مركزًا للتعلّم. سنضيف الشروحات عند توفر مواد موثوقة وروابطها.",
       faq: "أسئلة تتكرر",
       finalTitle: "جاهز تبدأ تنظم تواصلك مع عملائك؟",
-      finalLead: "تواصل معنا لمعرفة آخر المستجدات حول وصلة.",
+      finalLead: "راجع صفحة التواصل لمعرفة حالة قنوات التواصل المتاحة.",
       supportTitle: "منصة واحدة، وتفاصيل أوضح",
       supportLead: "استكشف تصوّرًا مبدئيًا لتجربة وصلة. الخصائص النهائية ستُعلن بعد التحقق منها.",
       toolsTitle: "أدوات التواصل والتسويق",
@@ -231,8 +236,8 @@ const copy = {
     about: {
       eyebrow: "من نحن",
       title: "نبني تجربة تواصل أقرب لاحتياجات الأعمال العربية",
-      lead: "وصلة AI مشروع لمنصة تساعد الأنشطة التجارية على تنظيم التواصل والتسويق في تجربة سهلة وواضحة.",
-      whatTitle: "ما هي وصلة AI؟",
+      lead: "وصلة مشروع لمنصة تساعد الأنشطة التجارية على تنظيم التواصل والتسويق في تجربة سهلة وواضحة.",
+      whatTitle: "ما هي وصلة؟",
       what: "وصلة منصة تسويقية قيد الإعداد، تستهدف مساعدة أصحاب الأعمال والفرق على تنظيم تواصلهم مع العملاء. تفاصيل المنتج النهائية ستتضح مع استكمال مراجعة الإمكانات.",
       problemTitle: "المشكلة التي نريد تبسيطها",
       problem: "قد تتوزع أسئلة العملاء ومهام التسويق على أدوات وقنوات متعددة. هدفنا أن نجعل إدارتها أكثر ترتيبًا ووضوحًا.",
@@ -306,7 +311,7 @@ const copy = {
       eyebrow: "الأسئلة الشائعة",
       title: "إجابات واضحة لأسئلتك",
       items: [
-        ["ما هي وصلة AI؟", "وصلة منصة تسويقية قيد الإعداد، وتهدف إلى مساعدة الأعمال على تنظيم التواصل مع العملاء. سيتم نشر تفاصيل الإمكانات بعد التحقق."],
+        ["ما هي وصلة؟", "وصلة منصة تسويقية قيد الإعداد، وتهدف إلى مساعدة الأعمال على تنظيم التواصل مع العملاء. سيتم نشر تفاصيل الإمكانات بعد التحقق."],
         ["ما القنوات المدعومة؟", "لا تزال مراجعة القنوات والإمكانات مستمرة. لن نعلن عن قناة قبل التأكد من دعمها ومتطلبات إعدادها."],
         ["هل يمكنني إنشاء حساب الآن؟", "التسجيل غير مفعّل حاليًا. تابع التحديثات أو تواصل معنا للاستفسار."],
         ["ما أسعار الاشتراك؟", "لم تُعتمد الأسعار أو حدود الباقات بعد. ستجد التفاصيل في صفحة الأسعار عند توفرها."],
@@ -328,14 +333,13 @@ const copy = {
       rights: "جميع الحقوق محفوظة.",
       disclaimer: "تفاصيل المنتج قيد المراجعة. لا تمثل الرسوم التوضيحية أو أسماء المميزات تأكيدًا على توفرها.",
     },
-    misc: { contact: "تواصل معنا", learn: "اعرف المزيد", soon: "قريبًا", noResults: "لا توجد نتائج مطابقة.", all: "عرض الكل" },
+    misc: { contact: "حالة التواصل", learn: "اعرف المزيد", soon: "قريبًا", noResults: "لا توجد نتائج مطابقة.", all: "عرض الكل" },
     featureIcons: { message: "محادثة", comments: "تعليقات", instagram: "قنوات اجتماعية", chat: "دردشة", calendar: "تقويم", send: "رسائل", phone: "هاتف", mail: "بريد", bag: "متجر", chart: "تقارير" },
   },
   en: {
     lang: "en",
     dir: "ltr",
     brand: "Wasla",
-    brandLatin: "AI",
     tagline: "Smart Connections. Smarter Growth.",
     nav: { home: "Home", about: "About", features: "Features & Services", pricing: "Pricing", tutorials: "Tutorials", contact: "Contact", faq: "Frequently asked questions", login: "Sign in", start: "Get started", menu: "Open menu", close: "Close menu", explore: "Explore features", allFeatures: "Explore features" },
     home: {
@@ -343,7 +347,7 @@ const copy = {
       title: "Smart Connections. Smarter Growth.",
       lead: "Explore capabilities under review for organizing customer conversations, replies, comments, and marketing activities.",
       exploreCta: "Explore Features",
-      contactCta: "Contact Us",
+      contactCta: "Contact availability",
       concept: "Conceptual product illustration — not an actual product screenshot",
       overview: "Your customer conversations, made clearer",
       overviewLead: "We’re shaping a connected experience for communication and marketing tools that helps you manage your work with clarity.",
@@ -362,7 +366,7 @@ const copy = {
       tutorialsLead: "We’re building a learning center and will publish tutorials when verified materials are available.",
       faq: "Frequently asked questions",
       finalTitle: "Ready to organize customer communication?",
-      finalLead: "Get in touch to hear the latest about Wasla.",
+      finalLead: "Visit the contact page to check which contact channels are available.",
       supportTitle: "One platform, clearer details",
       supportLead: "Explore an early concept for Wasla. Final capabilities will be announced after verification.",
       toolsTitle: "Communication & marketing tools",
@@ -370,8 +374,8 @@ const copy = {
     about: {
       eyebrow: "About us",
       title: "Building a communication experience for Arabic-speaking businesses",
-      lead: "Wasla AI is a platform project designed to help businesses organize customer communication and marketing in a clear, approachable experience.",
-      whatTitle: "What is Wasla AI?",
+      lead: "Wasla is a platform project designed to help businesses organize customer communication and marketing in a clear, approachable experience.",
+      whatTitle: "What is Wasla?",
       what: "Wasla is a marketing platform in preparation, intended to help business owners and teams organize customer communication. Final product details will follow an ongoing capability review.",
       problemTitle: "The challenge we want to simplify",
       problem: "Customer questions and marketing tasks can be spread across multiple tools and channels. We aim to make them easier to manage and understand.",
@@ -445,7 +449,7 @@ const copy = {
       eyebrow: "FAQ",
       title: "Clear answers to common questions",
       items: [
-        ["What is Wasla AI?", "Wasla is a marketing platform in preparation, intended to help businesses organize customer communication. Capabilities will be published after verification."],
+        ["What is Wasla?", "Wasla is a marketing platform in preparation, intended to help businesses organize customer communication. Capabilities will be published after verification."],
         ["Which channels are supported?", "Channel and capability reviews are ongoing. We will not announce a channel until its support and setup requirements are confirmed."],
         ["Can I create an account now?", "Registration is not active yet. Follow updates or contact us with questions."],
         ["How much does a subscription cost?", "Plan prices and limits have not been approved yet. Details will be published on the pricing page when available."],
@@ -467,7 +471,7 @@ const copy = {
       rights: "All rights reserved.",
       disclaimer: "Product details are under review. Illustrations and feature names do not confirm availability.",
     },
-    misc: { contact: "Contact us", learn: "Learn more", soon: "Coming soon", noResults: "No matching results.", all: "View all" },
+    misc: { contact: "Contact availability", learn: "Learn more", soon: "Coming soon", noResults: "No matching results.", all: "View all" },
     featureIcons: { message: "Conversation", comments: "Comments", instagram: "Social channels", chat: "Live chat", calendar: "Calendar", send: "Messaging", phone: "Phone", mail: "Email", bag: "Store", chart: "Reports" },
   },
 };
@@ -495,26 +499,8 @@ const icons = {
   play: '<path d="m8 5 12 7-12 7V5Z"/>',
 };
 const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.spark}</svg>`;
-const routeInfo = () => {
-  const appPath = window.location.pathname.startsWith(BASE_URL)
-    ? window.location.pathname.slice(BASE_URL.length)
-    : "";
-  const parts = appPath.replace(/\/+$/, "").split("/").filter(Boolean);
-  const isLocalized = parts[0] === "ar" || parts[0] === "en";
-  const lang = parts[0] === "en" ? "en" : "ar";
-  let page = isLocalized ? parts[1] || "home" : "notFound";
-  const feature = page.startsWith("feature-") ? page.slice(8) : "";
-  if (feature) page = featureCatalog.some((item) => item.id === feature && item.public_visibility) ? "feature" : "notFound";
-  if (isLocalized && !feature && !Object.values(pageSlugs).includes(parts[1] || "")) page = "notFound";
-  if (parts.length > (isLocalized ? 2 : 1)) page = "notFound";
-  return { lang, page, feature };
-};
-const localizedPath = (lang, page = "home", feature = "") => {
-  const base = `${BASE_URL}${lang}/`;
-  if (feature) return `${base}feature-${feature}`;
-  const slug = pageSlugs[page];
-  return slug ? `${base}${slug}` : base;
-};
+const routeInfo = () => resolveRoute(window.location.pathname, BASE_URL);
+const localizedPath = (lang, page = "home", feature = "") => buildLocalizedPath(BASE_URL, lang, page, feature);
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const a = (lang, page, label, cls = "text-link", attrs = "") => `<a class="${cls}" href="${localizedPath(lang, page)}" ${attrs}>${label}</a>`;
 const getFeature = (lang, item) => ({
@@ -530,20 +516,17 @@ function header(lang, currentPage, currentFeature = "") {
   const otherLabel = lang === "ar" ? "EN" : "ع";
   const appLink = APP_URLS.login
     ? `<a class="nav-login" href="${APP_URLS.login}">${t.nav.login}</a>`
-    : `<span class="nav-login" aria-disabled="true" title="${lang === "ar" ? "تسجيل الدخول غير متاح حاليًا" : "Sign in is not available yet"}">${t.nav.login}</span>`;
+    : `<span class="nav-login" aria-disabled="true">${t.nav.login}<small>${t.misc.soon}</small></span>`;
   return `<header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="brand" href="${localizedPath(lang)}" aria-label="${t.brand} ${t.brandLatin} — ${t.nav.home}">
-        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="brand-name">${t.brand}<b>${t.brandLatin}</b></span>
-      </a>
+      ${brandLockup({name:t.brand,href:localizedPath(lang),label:`${t.brand} — ${t.nav.home}`,base:BASE_URL})}
       <button class="mobile-menu-toggle" type="button" aria-label="${t.nav.menu}" aria-expanded="false" aria-controls="primary-nav">${icon("menu")}</button>
       <nav class="primary-nav" id="primary-nav" aria-label="${lang === "ar" ? "التنقل الرئيسي" : "Main navigation"}">
         <div class="nav-links">${mainLinks.map(link).join("")}</div>
         <div class="nav-actions">
-          <a class="language-switch" href="${localizedPath(otherLang, currentPage === "feature" ? "features" : currentPage, currentFeature)}" lang="${otherLang}" aria-label="${otherLabel}">${icon("globe")}<span>${otherLabel}</span></a>
+          <a class="language-switch" href="${escapeHTML(languageHref(window.location.href, BASE_URL, otherLang))}" lang="${otherLang}" aria-label="${otherLang === "en" ? "Switch to English" : "التبديل إلى العربية"}">${icon("globe")}<span>${otherLabel}</span></a>
           ${appLink}
-          <a class="button button-small button-primary nav-cta" href="${localizedPath(lang, "contact")}">${t.nav.start}${icon("arrow")}</a>
+          <a class="button button-small button-primary nav-cta" href="${localizedPath(lang, "features")}">${t.nav.explore}${icon("arrow")}</a>
         </div>
       </nav>
     </div>
@@ -557,7 +540,7 @@ function footer(lang) {
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <a class="brand brand-light" href="${localizedPath(lang)}"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">${t.brand}<b>${t.brandLatin}</b></span></a>
+          ${brandLockup({name:t.brand,href:localizedPath(lang),label:`${t.brand} — ${t.nav.home}`,inverse:true,base:BASE_URL})}
           <p>${t.footer.tagline}</p>
         </div>
         <div class="footer-column"><h3>${t.footer.explore}</h3>${links([["features", t.nav.features], ["pricing", t.nav.pricing], ["tutorials", t.nav.tutorials]])}</div>
@@ -565,9 +548,9 @@ function footer(lang) {
         <div class="footer-column"><h3>${t.footer.legal}</h3>${links([["privacy", lang === "ar" ? "الخصوصية" : "Privacy"], ["terms", lang === "ar" ? "الشروط" : "Terms"], ["refund", lang === "ar" ? "الاسترداد" : "Refunds"]])}</div>
       </div>
       <div class="footer-bottom">
-        <p>© ${new Date().getFullYear()} Wasla AI. ${t.footer.rights}</p>
+        <p>© ${new Date().getFullYear()} Wasla. ${t.footer.rights}</p>
         <p>${t.footer.disclaimer}</p>
-        <a class="footer-language" href="${localizedPath(lang === "ar" ? "en" : "ar")}">${icon("globe")} ${lang === "ar" ? "English" : "العربية"}</a>
+        <a class="footer-language" href="${escapeHTML(languageHref(window.location.href, BASE_URL, lang === "ar" ? "en" : "ar"))}" lang="${lang === "ar" ? "en" : "ar"}">${icon("globe")} ${lang === "ar" ? "English" : "العربية"}</a>
       </div>
     </div>
   </footer>`;
@@ -611,12 +594,12 @@ function homePage(lang) {
   const faqs = t.faq.items.slice(0, 4);
   return `<main>
     <section class="hero-section"><div class="container hero-grid"><div class="hero-copy"><span class="eyebrow"><span class="eyebrow-dot"></span>${t.home.eyebrow}</span><h1>${t.home.title}</h1><p class="hero-lead">${t.home.lead}</p><div class="hero-actions"><a class="button button-primary" href="${localizedPath(lang, "features")}">${t.home.exploreCta}${icon("arrow")}</a><a class="button button-secondary" href="${localizedPath(lang, "contact")}">${t.home.contactCta}${icon("arrow")}</a></div><div class="hero-proof">${icon("lock")}<span>${lang === "ar" ? "تفاصيل المميزات قيد التحقق — دون وعود غير مؤكدة" : "Capabilities are under review — no unverified promises"}</span></div></div>${heroVisual(lang)}</div></section>
-    <section class="section section-overview"><div class="container"><div class="section-heading centered"><span class="eyebrow">${lang === "ar" ? "وصلة AI" : "WASLA AI"}</span><h2>${t.home.overview}</h2><p>${t.home.overviewLead}</p></div><div class="overview-grid">${featureCatalog.filter((item) => item.public_visibility).slice(0, 6).map((item) => featureCard(lang, item, true)).join("")}</div><div class="center-action">${a(lang, "features", `${t.nav.allFeatures}${icon("arrow")}`, "text-link link-arrow")}</div></div></section>
+    <section class="section section-overview"><div class="container"><div class="section-heading centered"><span class="eyebrow">${lang === "ar" ? "وصلة" : "WASLA"}</span><h2>${t.home.overview}</h2><p>${t.home.overviewLead}</p></div><div class="overview-grid">${featureCatalog.filter((item) => item.public_visibility).slice(0, 6).map((item) => featureCard(lang, item, true)).join("")}</div><div class="center-action">${a(lang, "features", `${t.nav.allFeatures}${icon("arrow")}`, "text-link link-arrow")}</div></div></section>
     <section class="section section-soft"><div class="container split-section"><div class="section-copy"><span class="eyebrow">${lang === "ar" ? "تجربة أكثر ترتيبًا" : "A more organized experience"}</span><h2>${t.home.challenges}</h2><p>${t.home.challengesLead}</p><ul class="check-list">${(lang === "ar" ? ["أسئلة متكررة ومحادثات تحتاج متابعة", "مهام تسويقية موزعة بين أدوات مختلفة", "صعوبة الحفاظ على نظرة واضحة للتواصل"] : ["Recurring questions and conversations to follow up", "Marketing tasks spread across different tools", "Hard to maintain a clear view of customer communication"]).map((text) => `<li>${icon("check")}<span>${text}</span></li>`).join("")}</ul><a class="button button-secondary" href="${localizedPath(lang, "about")}">${t.misc.learn}${icon("arrow")}</a></div><div class="challenge-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-card art-card-main">${icon("message")}<span>${lang === "ar" ? "محادثات العملاء" : "Customer conversations"}</span><small>${lang === "ar" ? "تصوّر توضيحي" : "Concept illustration"}</small></div><div class="art-card art-card-top">${icon("calendar")}<span>${lang === "ar" ? "مهام التسويق" : "Marketing tasks"}</span></div><div class="art-card art-card-bottom">${icon("chart")}<span>${lang === "ar" ? "نظرة موحدة" : "One clear view"}</span></div></div></div></section>
     <section class="section"><div class="container"><div class="feature-spotlight"><div class="spotlight-copy"><span class="eyebrow">${lang === "ar" ? "فكرة الأتمتة" : "AUTOMATION CONCEPT"}</span><h2>${t.home.spotlight}</h2><p>${t.home.spotlightLead}</p><a class="button button-white" href="${localizedPath(lang, "features")}">${t.home.spotlightCta}${icon("arrow")}</a></div><div class="spotlight-flow"><div class="spotlight-node">${icon("message")}<span>${lang === "ar" ? "رسالة واردة" : "Incoming message"}</span></div><div class="spotlight-line"></div><div class="spotlight-node spotlight-node-active">${icon("spark")}<span>${lang === "ar" ? "قاعدة (تصوّر)" : "Rule (concept)"}</span></div><div class="spotlight-line"></div><div class="spotlight-node">${icon("send")}<span>${lang === "ar" ? "ردّ توضيحي" : "Example reply"}</span></div></div></div></div></section>
     <section class="section section-soft"><div class="container"><div class="section-heading centered"><span class="eyebrow">${lang === "ar" ? "كيف تبدأ" : "GETTING STARTED"}</span><h2>${t.home.how}</h2></div><div class="steps-grid">${t.home.steps.map((step, index) => `<article class="step-item"><span class="step-number">0${index + 1}</span><span class="step-line"></span><p>${step}</p></article>`).join("")}</div></div></section>
     <section class="section"><div class="container"><div class="section-heading centered"><span class="eyebrow">${lang === "ar" ? "لمن وصلة؟" : "WHO IT’S FOR"}</span><h2>${t.home.uses}</h2></div><div class="usecase-grid">${t.home.useCases.map((item, index) => `<div class="usecase-card"><span class="usecase-number">0${index + 1}</span><span>${item}</span>${icon("arrow")}</div>`).join("")}</div></div></section>
-    <section class="section section-soft"><div class="container"><div class="section-heading centered"><span class="eyebrow">${t.pricing.eyebrow}</span><h2>${t.pricing.title}</h2><p>${t.pricing.lead}</p></div><div class="pricing-grid">${planCards(lang, true)}</div><div class="center-action">${a(lang, "pricing", `${t.misc.learn}${icon("arrow")}`, "text-link link-arrow")}</div></div></section>
+    <section class="section section-soft"><div class="container"><div class="section-heading centered"><span class="eyebrow">${t.pricing.eyebrow}</span><h2>${t.pricing.title}</h2><p>${t.pricing.lead}</p></div><div class="regional"><p id="pricing-availability" class="request-availability">${requestCopy[lang].inactive}</p><div class="pricing-grid regional-grid">${planCards(lang,true)}</div></div><div class="center-action">${a(lang, "pricing", `${t.misc.learn}${icon("arrow")}`, "text-link link-arrow")}</div></div></section>
     <section class="section"><div class="container learning-preview"><div><span class="eyebrow">${t.tutorials.eyebrow}</span><h2>${t.home.tutorials}</h2><p>${t.home.tutorialsLead}</p></div><div class="empty-tutorial">${icon("play")}<div><b>${t.tutorials.empty}</b><span>${t.tutorials.emptyLead}</span></div><a href="${localizedPath(lang, "tutorials")}" aria-label="${t.nav.tutorials}">${icon("arrow")}</a></div></div></section>
     ${faqSection(lang, faqs, true)}
     <section class="section section-final"><div class="container final-cta"><div><span class="eyebrow">${lang === "ar" ? "خطوتك القادمة" : "YOUR NEXT STEP"}</span><h2>${t.home.finalTitle}</h2><p>${t.home.finalLead}</p></div><a class="button button-white" href="${localizedPath(lang, "contact")}">${t.misc.contact}${icon("arrow")}</a><div class="final-glow"></div></div></section>
@@ -648,22 +631,10 @@ function featuresPage(lang) {
     ${finalCta(lang)}</main>`;
 }
 
-function planCards(lang, compact = false) {
-  const t = copy[lang].pricing;
-  return t.planNames.map((name, i) => `<article class="pricing-card ${compact ? "pricing-compact" : ""}">
-    <div class="plan-icon">${icon(i === 0 ? "spark" : i === 1 ? "chart" : "message")}</div>
-    <h3>${name}</h3><p class="plan-description">${t.plans[i]}</p>
-    <div class="plan-price">${t.soon}</div><p class="plan-period">${lang === "ar" ? "الأسعار قيد الإعداد" : "Pricing is being prepared"}</p>
-    <a class="button button-secondary plan-button" href="${localizedPath(lang, "contact")}">${t.contact}${icon("arrow")}</a>
-  </article>`).join("");
-}
-
-function pricingPage(lang) {
-  const t = copy[lang].pricing;
-  return `<main>${pageHero(lang, t.eyebrow, t.title, t.lead)}
-    <section class="section"><div class="container"><div class="pricing-grid">${planCards(lang)}</div><p class="pricing-disclaimer">${icon("lock")}<span>${t.note}</span></p></div></section>
-    ${faqSection(lang, copy[lang].faq.items.slice(3, 6), false)}
-    ${finalCta(lang)}</main>`;
+function planCards(lang,compact=false){return planCardsView(lang,pricingState,{...requestCapabilities,compact,contactPath:localizedPath(lang,"contact")});}
+function pricingPage(lang){
+const t=requestCopy[lang];
+return `<main class="regional">${pageHero(lang,t.eyebrow,t.title,t.lead)}<section class="section"><div class="container">${marketControls(lang,pricingState,rememberMarket)}<h2 class="pricing-section-title">${t.compare}</h2><p id="pricing-availability" class="request-availability">${requestCapabilities.enabled?t.mock:t.inactive}</p><div class="pricing-grid regional-grid">${planCards(lang)}</div><div class="regional-demo">${requestCapabilities.enabled?`<a class="button regional-secondary" href="${escapeHTML(contextURL(localizedPath(lang,"contact"),{...pricingState,requestType:"demo"}))}">${t.demo}</a>`:`<button class="button regional-secondary" type="button" disabled aria-describedby="pricing-availability">${t.demo}</button>`}</div>${comparisonView(lang,pricingState)}<p class="regional-note">${t.note}</p><div class="regional-policies">${["privacy","terms","refund"].map(p=>a(lang,p,copy[lang].legal[p][0])).join("")}</div></div></section>${faqSection(lang,copy[lang].faq.items.slice(3,6),false)}</main>`;
 }
 
 function tutorialsPage(lang) {
@@ -673,12 +644,7 @@ function tutorialsPage(lang) {
   </main>`;
 }
 
-function contactPage(lang) {
-  const t = copy[lang].contact;
-  return `<main>${pageHero(lang, t.eyebrow, t.title, t.lead)}
-    <section class="section"><div class="container contact-layout"><div class="contact-aside"><span class="eyebrow">${lang === "ar" ? "تواصل مباشر" : "GET IN TOUCH"}</span><h2>${lang === "ar" ? "فريق وصلة هنا لمساعدتك" : "The Wasla team is here to help"}</h2><p>${t.unavailable}</p><div class="contact-info-card">${icon("message")}<div><b>${lang === "ar" ? "الأسئلة الشائعة" : "Frequently asked questions"}</b><span>${t.faqShortcut}</span>${a(lang, "faq", lang === "ar" ? "عرض الأسئلة" : "Browse FAQs", "text-link")}</div></div><div class="contact-info-card">${icon("lock")}<div><b>${lang === "ar" ? "بياناتك مهمة" : "Your information matters"}</b><span>${lang === "ar" ? "لن نطلب منك مشاركة أي بيانات حساسة عبر هذا النموذج." : "Please don’t share sensitive information through this form."}${a(lang, "privacy", lang === "ar" ? "سياسة الخصوصية" : "Privacy policy", "text-link")}</span></div></div></div>
-    <form class="contact-form" id="contact-form"><h2>${t.formTitle}</h2><div class="form-grid"><label>${t.name}<span class="required-mark">*</span><input name="name" autocomplete="name" required minlength="2"></label><label>${t.email}<span class="required-mark">*</span><input type="email" name="email" autocomplete="email" required></label><label>${t.phone}<input type="tel" name="phone" autocomplete="tel"></label><label>${t.business}<input name="business" autocomplete="organization"></label><label class="form-wide">${t.type}<select name="inquiry">${t.types.map((type) => `<option>${type}</option>`).join("")}</select></label><label class="form-wide">${t.message}<span class="required-mark">*</span><textarea name="message" rows="5" required minlength="10"></textarea></label><label class="consent-label form-wide"><input type="checkbox" name="consent" required><span>${t.consent}</span></label></div><div class="form-status" id="form-status" role="status" aria-live="polite"></div><button class="button button-primary form-submit" type="submit">${t.submit}${icon("arrow")}</button>${APP_URLS.contactEndpoint ? "" : `<p class="form-disabled-note">${icon("lock")}<span>${t.disabled}</span></p>`}</form></div></section></main>`;
-}
+function contactPage(lang){const t=requestCopy[lang];return `<main class="regional">${pageHero(lang,t.eyebrow,t.contactTitle,t.contactLead)}${requestView(lang,pricingState,requestCapabilities,localizedPath(lang,"privacy"))}</main>`;}
 
 function faqSection(lang, items, compact) {
   const t = copy[lang];
@@ -707,11 +673,17 @@ function featureDetailPage(lang, id) {
 function notFoundPage(lang) {
   const title = lang === "ar" ? "عذرًا، لم نعثر على هذه الصفحة" : "Sorry, we couldn’t find that page";
   const lead = lang === "ar" ? "قد يكون الرابط غير صحيح أو أن الصفحة لم تعد متاحة." : "The link may be incorrect or the page may no longer be available.";
-  return `<main class="not-found"><div class="not-found-orbit">${icon("spark")}<b>404</b></div><span class="eyebrow">WASLA AI</span><h1>${title}</h1><p>${lead}</p><a class="button button-primary" href="${localizedPath(lang)}">${copy[lang].nav.home}${icon("arrow")}</a></main>`;
+  return `<main class="not-found"><div class="not-found-orbit">${icon("spark")}<b>404</b></div><span class="eyebrow">WASLA</span><h1>${title}</h1><p>${lead}</p><a class="button button-primary" href="${localizedPath(lang)}">${copy[lang].nav.home}${icon("arrow")}</a></main>`;
 }
 
-function render() {
+function render({ focusContent = false } = {}) {
+  setMenuOpen(false);
   const { lang, page, feature } = routeInfo();
+  if (page !== "notFound") {
+    const normalized = new URL(window.location.href);
+    normalized.pathname = localizedPath(lang, page, feature);
+    if (normalized.href !== window.location.href) window.history.replaceState(window.history.state, "", normalized);
+  }
   const t = copy[lang];
   document.documentElement.lang = t.lang;
   document.documentElement.dir = t.dir;
@@ -726,10 +698,11 @@ function render() {
     privacy: t.legal.privacy[1], terms: t.legal.terms[1], refund: t.legal.refund[1],
   };
   const title = page === "feature" ? getFeature(lang, featureCatalog.find((item) => item.id === feature)).title : pageTitles[page] || (lang === "ar" ? "الصفحة غير موجودة" : "Page not found");
-  document.title = `${title} | ${t.brand} ${t.brandLatin}`;
+  document.title = `${title} | ${t.brand}`;
   document.querySelector('meta[name="description"]').content = pageDescriptions[page] || t.features.detailUnavailable;
   document.querySelector('meta[property="og:title"]').content = document.title;
   document.querySelector('meta[property="og:description"]').content = pageDescriptions[page] || t.features.detailUnavailable;
+  document.querySelector('meta[property="og:site_name"]').content = t.brand;
   const setLink = (rel, href, hreflang = "") => {
     let element = document.head.querySelector(`link[rel="${rel}"]${hreflang ? `[hreflang="${hreflang}"]` : ""}`);
     if (!element) {
@@ -742,9 +715,21 @@ function render() {
   };
   const canonicalPath = page === "notFound" ? window.location.pathname : localizedPath(lang, page === "feature" ? "features" : page, feature);
   setLink("canonical", `${window.location.origin}${canonicalPath}`);
-  setLink("alternate", `${window.location.origin}${localizedPath("ar", page === "feature" ? "features" : page, feature)}`, "ar");
-  setLink("alternate", `${window.location.origin}${localizedPath("en", page === "feature" ? "features" : page, feature)}`, "en");
-  setLink("alternate", `${window.location.origin}${localizedPath("ar", page === "feature" ? "features" : page, feature)}`, "x-default");
+  let robots = document.head.querySelector('meta[name="robots"]');
+  if (page === "notFound") {
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => link.remove());
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.name = "robots";
+      document.head.append(robots);
+    }
+    robots.content = "noindex, follow";
+  } else {
+    robots?.remove();
+    setLink("alternate", `${window.location.origin}${localizedPath("ar", page, feature)}`, "ar");
+    setLink("alternate", `${window.location.origin}${localizedPath("en", page, feature)}`, "en");
+    setLink("alternate", `${window.location.origin}${localizedPath("ar", page, feature)}`, "x-default");
+  }
   let content = "";
   switch (page) {
     case "home": content = homePage(lang); break;
@@ -760,30 +745,38 @@ function render() {
     case "feature": content = featureDetailPage(lang, feature); break;
     default: content = notFoundPage(lang);
   }
-  document.getElementById("app").innerHTML = `${header(lang, page, feature)}${content}${footer(lang)}`;
+  document.getElementById("app").innerHTML = `<a class="skip-link" href="#main-content">${lang === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}</a>${header(lang, page, feature)}${content}${footer(lang)}`;
+  const main = document.querySelector("main");
+  main.id = "main-content";
+  main.tabIndex = -1;
   bindInteractions(lang);
+  setMenuOpen(false);
+  if (focusContent) main.focus({ preventScroll: true });
+}
+
+const mobileLayout = window.matchMedia("(max-width: 820px)");
+
+function setMenuOpen(open, { restoreFocus = false } = {}) {
+  const toggle = document.querySelector(".mobile-menu-toggle");
+  const nav = document.getElementById("primary-nav");
+  const isOpen = Boolean(open && mobileLayout.matches);
+  const lang = document.documentElement.lang === "en" ? "en" : "ar";
+  document.body.classList.toggle("menu-open", isOpen);
+  nav?.classList.toggle("nav-open", isOpen);
+  if (nav) nav.inert = mobileLayout.matches && !isOpen;
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    toggle.setAttribute("aria-label", isOpen ? copy[lang].nav.close : copy[lang].nav.menu);
+    toggle.innerHTML = icon(isOpen ? "close" : "menu");
+    if (!isOpen && restoreFocus && mobileLayout.matches) toggle.focus();
+  }
 }
 
 function bindInteractions(lang) {
   const toggle = document.querySelector(".mobile-menu-toggle");
-  const nav = document.getElementById("primary-nav");
   toggle?.addEventListener("click", () => {
-    const open = toggle.getAttribute("aria-expanded") !== "true";
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? copy[lang].nav.close : copy[lang].nav.menu);
-    toggle.innerHTML = icon(open ? "close" : "menu");
-    nav.classList.toggle("nav-open", open);
-    document.body.classList.toggle("menu-open", open);
+    setMenuOpen(toggle.getAttribute("aria-expanded") !== "true");
   });
-  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-    toggle?.setAttribute("aria-expanded", "false");
-    if (toggle) {
-      toggle.innerHTML = icon("menu");
-      toggle.setAttribute("aria-label", copy[lang].nav.menu);
-    }
-    nav.classList.remove("nav-open");
-    document.body.classList.remove("menu-open");
-  }));
   document.querySelectorAll(".filter-chip").forEach((button) => button.addEventListener("click", () => {
     const category = button.dataset.filter;
     document.querySelectorAll(".filter-chip").forEach((chip) => {
@@ -817,53 +810,74 @@ function bindInteractions(lang) {
     updateTutorialEmpty();
     tutorialSearch.focus();
   }));
-  const form = document.getElementById("contact-form");
-  form?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) {
-      document.getElementById("form-status").textContent = copy[lang].contact.validation;
-      return;
-    }
-    if (!APP_URLS.contactEndpoint) {
-      document.getElementById("form-status").textContent = copy[lang].contact.disabled;
-      return;
-    }
-    const button = form.querySelector('[type="submit"]');
-    const status = document.getElementById("form-status");
-    button.disabled = true;
-    status.textContent = copy[lang].contact.sending;
-    try {
-      const response = await fetch(APP_URLS.contactEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
-      });
-      if (!response.ok) throw new Error(`Contact request failed: ${response.status}`);
-      status.textContent = copy[lang].contact.success;
-      form.reset();
-    } catch (error) {
-      console.error(error);
-      status.textContent = copy[lang].contact.error;
-    } finally {
-      button.disabled = false;
-    }
-  });
+  bindRegionalInteractions(lang);
+  bindRequestView(lang,{state:pricingState,context:requestCapabilities,draft:requestDraft,onContextChange:changePricingState});
 }
 
-if (window.location.pathname === "/" || window.location.pathname === BASE_URL) {
+function changePricingState(next,focusId=""){
+pricingState=next;window.history.replaceState(window.history.state,"",contextURL(window.location.href,next));
+if(rememberMarket)savePreference(preferenceStorage,next.market,true);
+render();if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
+}
+function bindRegionalInteractions(lang){
+const market=document.getElementById("pricing-market");
+market?.addEventListener("change",()=>changePricingState({...pricingState,market:market.value||null},"pricing-market"));
+document.querySelectorAll("[data-select-plan]").forEach(button=>button.addEventListener("click",()=>{
+const id=button.dataset.selectPlan;changePricingState({...pricingState,planId:id});document.querySelector(`[data-select-plan="${id}"]`)?.focus({preventScroll:true});
+}));
+document.getElementById("remember-market")?.addEventListener("change",event=>{rememberMarket=event.target.checked;if(!savePreference(preferenceStorage,pricingState.market,rememberMarket))document.getElementById("market-status").textContent=requestCopy[lang].storageFailed;});
+document.getElementById("clear-market-preference")?.addEventListener("click",()=>{rememberMarket=false;savePreference(preferenceStorage,null,false);document.getElementById("remember-market").checked=false;});
+}
+
+mobileLayout.addEventListener("change", () => setMenuOpen(false, {
+  restoreFocus: mobileLayout.matches && document.getElementById("primary-nav")?.contains(document.activeElement),
+}));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && document.body.classList.contains("menu-open")) {
+    setMenuOpen(false, { restoreFocus: true });
+  }
+});
+window.addEventListener("pageshow", () => setMenuOpen(false));
+
+if (window.location.pathname === "/" || window.location.pathname === BASE_URL || window.location.pathname === BASE_URL.slice(0, -1)) {
   const localizedHome = new URL(localizedPath("ar"), window.location.origin);
   localizedHome.search = window.location.search;
   localizedHome.hash = window.location.hash;
-  window.history.replaceState({}, "", localizedHome);
+  window.history.replaceState(window.history.state, "", localizedHome);
 }
 document.addEventListener("click", (event) => {
-  const anchor = event.target.closest("a");
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const anchor = event.target instanceof Element ? event.target.closest("a") : null;
   const appPath = anchor?.pathname.startsWith(BASE_URL) ? anchor.pathname.slice(BASE_URL.length) : "";
-  if (!anchor || anchor.target || anchor.origin !== window.location.origin || !/^(ar|en)(\/|$)/.test(appPath)) return;
+  if (!anchor || anchor.target || anchor.hasAttribute("download") || anchor.origin !== window.location.origin || !/^(ar|en)(\/|$)/.test(appPath)) return;
+  if (anchor.pathname === window.location.pathname && anchor.search === window.location.search && anchor.hash) {
+    setMenuOpen(false);
+    return;
+  }
   event.preventDefault();
-  window.history.pushState({}, "", anchor.href);
-  render();
-  window.scrollTo({ top: 0, behavior: "instant" });
+  const destination=new URL(anchor.href);
+  const nextRoute=resolveRoute(destination.pathname,BASE_URL);
+  if(nextRoute.lang===routeInfo().lang && requestDraft.dirty && routeInfo().page==="contact" && nextRoute.page!=="contact") {
+    if(!window.confirm(requestCopy[routeInfo().lang].leave))return;
+    for(const key of Object.keys(requestDraft))delete requestDraft[key];
+    requestDraft.fields={};requestDraft.dirty=false;
+  }
+  const next=resolvePricingState(destination.search);
+  if(!destination.searchParams.has("market"))next.market=pricingState.market;
+  if(!destination.searchParams.has("plan"))next.planId=pricingState.planId;
+  if(!destination.searchParams.has("request"))next.requestType=pricingState.requestType;
+  pricingState=next;
+  window.history.pushState({},"",contextURL(destination.href,next));
+  render({ focusContent: true });
+  let hashTarget = null;
+  try {
+    if (window.location.hash) hashTarget = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+  } catch {
+    // A malformed fragment must not break otherwise valid navigation.
+  }
+  if (hashTarget) hashTarget.scrollIntoView();
+  else window.scrollTo({ top: 0, behavior: "instant" });
 });
-window.addEventListener("popstate", render);
+window.addEventListener("popstate",()=>{pricingState=resolvePricingState(window.location.search);render({focusContent:true});});
+window.addEventListener("beforeunload",event=>{if(requestDraft.dirty){event.preventDefault();event.returnValue="";}});
 render();

@@ -1,14 +1,13 @@
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { localizedPath, pageSlugs, publicFeatureIds, validateBasePath } from "../shared/route-paths.mjs";
 
 const outputDirectory = fileURLToPath(new URL("../dist/", import.meta.url));
 const siteUrl = process.env.SITE_URL?.replace(/\/+$/, "");
 const basePath = process.env.SITE_BASE_PATH || "/";
 
-if (!basePath.startsWith("/") || !basePath.endsWith("/") || basePath.includes("..")) {
-  throw new Error("SITE_BASE_PATH must be an absolute site path ending in '/'.");
-}
+validateBasePath(basePath);
 
 let siteOrigin = "";
 if (siteUrl) {
@@ -38,8 +37,8 @@ const pages = [
     slug: "about",
     title: { ar: "نبني تجربة تواصل أقرب لاحتياجات الأعمال العربية", en: "Building a communication experience for Arabic-speaking businesses" },
     description: {
-      ar: "وصلة AI مشروع لمنصة تساعد الأنشطة التجارية على تنظيم التواصل والتسويق في تجربة سهلة وواضحة.",
-      en: "Wasla AI is a platform project designed to help businesses organize customer communication and marketing in a clear, approachable experience.",
+      ar: "وصلة مشروع لمنصة تساعد الأنشطة التجارية على تنظيم التواصل والتسويق في تجربة سهلة وواضحة.",
+      en: "Wasla is a platform project designed to help businesses organize customer communication and marketing in a clear, approachable experience.",
     },
   },
   {
@@ -121,9 +120,9 @@ const publicFeatureTitles = {
   analytics: { ar: "التقارير ومؤشرات النشاط", en: "Reports & Activity Metrics" },
 };
 
-const featurePages = Object.entries(publicFeatureTitles).map(([id, title]) => ({
+const featurePages = publicFeatureIds.map((id) => ({
   slug: `feature-${id}`,
-  title,
+  title: publicFeatureTitles[id],
   description: {
     ar: "تفاصيل هذه الميزة قيد التحقق، ولا يؤكد وجودها في المصدر أنها تعمل أو متاحة.",
     en: "This capability is under review; its presence in source does not confirm that it is operational or available.",
@@ -133,8 +132,11 @@ const featurePages = Object.entries(publicFeatureTitles).map(([id, title]) => ({
 const localizedRoutes = ["ar", "en"].flatMap((lang) => [...pages, ...featurePages].map((page) => {
   const suffix = page.slug ? `/${page.slug}` : "";
   const relativePath = `${lang}${suffix}`;
-  const canonicalPath = `${basePath}${relativePath}${page.slug ? "" : "/"}`;
-  const alternateUrl = (alternateLang) => `${siteOrigin}${basePath}${alternateLang}${suffix}${page.slug ? "" : "/"}`;
+  const feature = page.slug.startsWith("feature-") ? page.slug.slice(8) : "";
+  const pageKey = feature ? "feature" : Object.keys(pageSlugs).find((key) => pageSlugs[key] === page.slug);
+  if (!pageKey) throw new Error(`Generated page is missing a route identity: ${page.slug}`);
+  const canonicalPath = localizedPath(basePath, lang, pageKey, feature);
+  const alternateUrl = (alternateLang) => `${siteOrigin}${localizedPath(basePath, alternateLang, pageKey, feature)}`;
   return {
     ...page,
     lang,
@@ -160,7 +162,7 @@ for (const route of localizedRoutes) {
 
   const lang = route.lang;
   const direction = lang === "ar" ? "rtl" : "ltr";
-  const pageTitle = `${route.title[lang]} | ${lang === "ar" ? "وصلة AI" : "Wasla AI"}`;
+  const pageTitle = `${route.title[lang]} | ${lang === "ar" ? "وصلة" : "Wasla"}`;
   const description = route.description[lang];
   const canonicalLinks = siteOrigin
     ? `    <link rel="canonical" href="${escapeAttribute(route.canonicalUrl)}" />\n` +
@@ -174,12 +176,16 @@ for (const route of localizedRoutes) {
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeAttribute(description)}" />`)
     .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${escapeAttribute(pageTitle)}" />`)
     .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${escapeAttribute(description)}" />`)
+    .replace(/<meta property="og:site_name" content="[^"]*"\s*\/>/, `<meta property="og:site_name" content="${lang === "ar" ? "وصلة" : "Wasla"}" />`)
     .replace("</head>", `${canonicalLinks}  </head>`);
 
   await writeFile(path.join(routeDirectory, "index.html"), html, "utf8");
 }
 
-await copyFile(path.join(outputDirectory, "index.html"), path.join(outputDirectory, "404.html"));
+const notFoundHtml = template
+  .replace(/<title>[\s\S]*?<\/title>/, "<title>الصفحة غير موجودة | وصلة</title>")
+  .replace("</head>", '    <meta name="robots" content="noindex, follow" />\n  </head>');
+await writeFile(path.join(outputDirectory, "404.html"), notFoundHtml, "utf8");
 
 if (!siteOrigin) {
   console.warn("Skipping sitemap generation: set SITE_URL to the production site origin.");

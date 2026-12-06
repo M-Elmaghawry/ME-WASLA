@@ -6,7 +6,14 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "check": "node --check app.js && node --check scripts/generate-sitemap.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "test": "node --test scripts/test-route-paths.mjs scripts/test-phase1b-data.mjs",
+    "test:metadata": "node --test scripts/test-generated-metadata.mjs",
+    "test:publication": "node scripts/test-publication-boundary.mjs --dist dist --mode public",
+    "test:scope": "node scripts/test-phase1b-scope.mjs",
+    "test:mock": "node scripts/test-phase1b-browser.mjs --mode mock",
+    "demo:mock": "node scripts/demo-phase1b.mjs",
+    "test:browser": "node scripts/test-site-routes.mjs",
     "postbuild": "node scripts/generate-sitemap.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },

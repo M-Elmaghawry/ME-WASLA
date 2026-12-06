@@ -1,0 +1,56 @@
+/* Wasla identity: primitives are fixed; derived colors serve contrast and hierarchy. */
+:root {
+  --brand-navy: #0B1F66;
+  --brand-blue: #2563EB;
+  --brand-cyan: #06D6D0;
+  --brand-purple: #8B5CF6;
+  --brand-ice: #F3F6FF;
+  --brand-white: #FFFFFF;
+
+  --text-primary: var(--brand-navy);
+  --text-secondary: #3E4D69;
+  --text-muted: #52617A;
+  --text-on-dark: var(--brand-white);
+  --text-on-dark-muted: #D5DFF3;
+  --surface: var(--brand-white);
+  --surface-subtle: var(--brand-ice);
+  --surface-accent: #E8F0FF;
+  --surface-cyan: #E9FAFA;
+  --surface-purple: #F1EDFF;
+  --border: #D5DFF3;
+  --border-strong: #B5C4E5;
+  --control-border: #64748B;
+  --action-primary: var(--brand-blue);
+  --action-hover: #1D4ED8;
+  --action-secondary: var(--brand-navy);
+  --focus-ring: var(--brand-blue);
+  --focus-ring-dark: var(--brand-cyan);
+  --accent-decorative: var(--brand-purple);
+  --accent-cyan: var(--brand-cyan);
+  --notice-text: var(--brand-navy);
+  --notice-surface: var(--brand-ice);
+  --status-text: #5B3DA6;
+  --status-surface: var(--surface-purple);
+  --error-text: #8A1C1C;
+  --footer-surface: var(--brand-navy);
+  --footer-text: var(--text-on-dark-muted);
+  --border-on-dark: rgb(255 255 255 / 24%);
+  --surface-on-dark: rgb(255 255 255 / 10%);
+  --surface-header: rgb(255 255 255 / 97%);
+  --shadow: 0 24px 70px rgb(11 31 102 / 10%);
+  --shadow-card: 0 12px 30px rgb(11 31 102 / 6%);
+  --shadow-hover: 0 16px 38px rgb(11 31 102 / 10%);
+  --shadow-button: 0 8px 18px rgb(37 99 235 / 16%);
+  --shadow-button-hover: 0 12px 24px rgb(37 99 235 / 22%);
+  --focus-halo: rgb(37 99 235 / 16%);
+  --accent-line: rgb(139 92 246 / 25%);
+  --cyan-wash: rgb(6 214 208 / 12%);
+  --purple-wash: rgb(139 92 246 / 10%);
+  --gradient-hero: radial-gradient(ellipse at 79% 43%, var(--surface-accent), transparent 46%), linear-gradient(180deg, var(--surface), var(--surface-subtle));
+  --gradient-page: linear-gradient(180deg, var(--surface-subtle), var(--surface));
+  --gradient-art: linear-gradient(145deg, var(--surface-purple), var(--surface-cyan));
+  /* Dark stops keep white copy readable; bright accents sit outside copy. */
+  --gradient-banner: linear-gradient(115deg, var(--brand-navy), #163C91 62%, #49308C);
+  --font-arabic: "Cairo", Arial, sans-serif;
+  --font-english: "Inter", "Cairo", Arial, sans-serif;
+}
