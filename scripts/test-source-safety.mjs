@@ -3,6 +3,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {artifactViolations,privateCanary} from './test-publication-boundary.mjs';
+import {approvedPriceRecords} from '../data/public-price-policy.mjs';
 
 export function sourceViolations(file,text){
   const hits=[];
@@ -27,6 +28,8 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
   check('synthetic customer address positive control',sourceViolations('data/customer.json',JSON.stringify({email:['fictional-customer','unapproved-domain.test'].join('@')})).length>0);
   check('synthetic fixture negative control',sourceViolations('scripts/fixture.mjs','wasla@example.invalid').length===0);
   check('safe public unknown amount negative control',artifactViolations('amountMinor:null; Price to be confirmed').length===0);
+  check('exact owner-approved public record negative control',artifactViolations(JSON.stringify(approvedPriceRecords[0])).length===0);
+  check('approved number in unauthorized regional record positive control',artifactViolations(JSON.stringify({...approvedPriceRecords[0],market:'SA'})).includes('numeric amount'));
   for(const [name,value] of [['plain',privateCanary],['encoded',Buffer.from(privateCanary).toString('base64')],['structured synthetic price',JSON.stringify({amountMinor:13742})],['displayed synthetic price','137.42 EGP'],['Offer schema',JSON.stringify({'@type':'Offer'})]])check('artifact positive control '+name,artifactViolations(value).length>0);
   const counts={pass:tests.filter(t=>t.status==='PASS').length,fail:tests.filter(t=>t.status==='FAIL').length,blocked:0,skipped:0};
   const output=path.resolve(root,'../audit-output/handoff-source-safety.json');

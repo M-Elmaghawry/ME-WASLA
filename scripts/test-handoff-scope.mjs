@@ -24,7 +24,7 @@ for(const [file,hash] of Object.entries(manifest.files)){
   let bytes;try{bytes=await fs.readFile(path.join(root,file),'utf8');}catch{bytes='';}
   check('approved source preserved '+file,digest(bytes)===hash);
 }
-check('five plans, unknown capacities and eight all-null public books',assertPublicCatalog(plans,priceBooks)===true);
+check('five plans, unknown capacities, approved Egypt and seven unpriced books',assertPublicCatalog(plans,priceBooks)===true);
 for(const base of ['/','/ME-WASLA/'])check('40 localized identities '+base,publicRoutes(base).length===40&&new Set(publicRoutes(base).map(r=>r.pathname)).size===40);
 check('ordinary request intake remains disabled',(await requestContext()).enabled===false);
 check('approved logo dependency remains explicit',Object.values(brandAssets).every(value=>value===null));

@@ -47,7 +47,7 @@ try{
     await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
     const page=await context.newPage();
     page.on('pageerror',error=>errors.push(error.message));
-    const routes=[...publicRoutes(base).filter(r=>r.page!=='feature'||r.feature==='chatbot'),...['ar','en'].map(lang=>({lang,page:'404',pathname:`${base}${lang}/brand-audit-missing/`}))];
+    const routes=[...publicRoutes(base).filter(r=>r.page!=='feature'||r.feature==='chatbot'),...['ar','en'].map(lang=>({lang,page:'pricing-eg',pathname:`${base}${lang}/pricing/?market=EG`})),...['ar','en'].map(lang=>({lang,page:'404',pathname:`${base}${lang}/brand-audit-missing/`}))];
     await fs.mkdir(screenshots,{recursive:true});
     for(const width of [375,1440]){
       await page.setViewportSize({width,height:1000});

@@ -3,6 +3,9 @@ import path from "node:path";
 import http from "node:http";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { publicRoutes, localizedPath } from "../shared/route-paths.mjs";
+import { markets } from "../data/market-catalog.mjs";
+import { requestCopy } from "../data/manual-request-copy.mjs";
+import { formatMoney } from "../shared/money.mjs";
 
 const option = (key, fallback) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -237,6 +240,26 @@ try {
 
     await visit(base + "?original=1#fragment");
     check("root remains Arabic with query/hash", page.url() === origin + localizedPath(base, "ar") + "?original=1#fragment");
+    for(const width of widths)for(const lang of ['ar','en']){
+      await page.setViewportSize({width,height:1000});
+      await visit(localizedPath(base,lang,'pricing')+'?market=EG&plan=work');
+      const expected=[9000,16000,29000,70000,140000].map(amount=>formatMoney(amount,'EGP',lang));
+      check(`approved Egypt monthly cards ${lang} ${width}`,JSON.stringify(await page.locator('.regional-price').allTextContents())===JSON.stringify(expected)&&await page.locator('[data-price-state=provisional]').count()===5&&(await page.locator('.regional-currency').allTextContents()).every(text=>text===requestCopy[lang].monthly));
+      check(`approved Egypt comparison and disclosure ${lang} ${width}`,JSON.stringify(await page.locator('.comparison-price-row td').allTextContents())===JSON.stringify(expected.map(value=>value+' · '+requestCopy[lang].monthly))&&await page.locator('.provisional-price-notice').count()===2&&(await page.locator('.provisional-price-notice').allTextContents()).every(value=>value===requestCopy[lang].priceDisclaimer));
+      check(`Egypt stays prelaunch, accessible and contained ${lang} ${width}`,await page.locator('.plan-button:disabled').count()===5&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)&&!(await page.locator('script[type="application/ld+json"]').allTextContents()).some(value=>/"@type"\s*:\s*"(?:Offer|AggregateOffer)"/.test(value)));
+      if(screenshots){const directory=path.resolve(root,screenshots);await fs.mkdir(directory,{recursive:true});await page.screenshot({path:path.join(directory,`${lang}-pricing-EG-${width}.png`),fullPage:true});}
+      if(await page.locator('.mobile-menu-toggle').isVisible())await page.locator('.mobile-menu-toggle').click();
+      await page.locator('.language-switch').click();
+      const other=lang==='ar'?'en':'ar';
+      check(`Egypt language remains independent ${lang} ${width}`,await page.locator('#pricing-market').inputValue()==='EG'&&await page.locator('[data-select-plan=work]').getAttribute('aria-pressed')==='true'&&JSON.stringify(await page.locator('.regional-price').allTextContents())===JSON.stringify([9000,16000,29000,70000,140000].map(amount=>formatMoney(amount,'EGP',other))));
+      await visit(localizedPath(base,lang,'pricing')+'?market=EG');
+      for(const market of markets.filter(m=>m.id!=='EG')){
+        await page.locator('#pricing-market').selectOption(market.id);
+        check(`no FX or unauthorized price ${market.id} ${lang} ${width}`,await page.locator('#selected-currency').innerText()===market.currency&&await page.locator('[data-price-state=unknown]').count()===5&&(await page.locator('.regional-price').allTextContents()).every(value=>value===requestCopy[lang].price)&&(await page.locator('.comparison-price-row td').allTextContents()).every(value=>value===requestCopy[lang].price)&&await page.locator('.provisional-price-notice').count()===0);
+      }
+      await page.locator('#pricing-market').selectOption('');
+      check(`no implicit Egypt fallback ${lang} ${width}`,await page.locator('[data-price-state=unknown]').count()===5&&await page.locator('#selected-currency').innerText()==='—');
+    }
     for (const path of [base + "en/not-real/", base + "ar/feature-messenger/"]) {
       const response = await visit(path);
       check(`real 404 and noindex ${path}`, response.status() === 404 && (await page.locator("main").innerText()).includes("404") && await page.locator('meta[name="robots"][content*="noindex"]').count() === 1 && await page.locator('link[rel="alternate"][hreflang]').count() === 0, {}, "404");

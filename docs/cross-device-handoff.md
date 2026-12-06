@@ -1,5 +1,7 @@
 # Wasla sanitized cross-device handoff
 
+Subsequent local pricing update: the owner approved provisional Egyptian monthly display after this sanitized baseline. See [egypt-provisional-pricing.md](egypt-provisional-pricing.md). The immutable pin and clone branch below identify the earlier handoff baseline; the separate local pricing branch is not automatically published, merged or deployed.
+
 Repository: https://github.com/M-Elmaghawry/ME-WASLA
 
 Branch: handoff/wasla-phase2-sanitized
@@ -57,7 +59,7 @@ Repeat the build/metadata/publication/browser/mock/brand checks with SITE_BASE_P
 
 For manual fictional examples only, npm.cmd run demo:mock -- --base /ME-WASLA/ starts the existing explicit loopback demo. Use its synthetic-example button and stop with Ctrl+C. Do not enter real personal information. Never upload the separate mock artifact or serve the parent audit-output directory.
 
-## Current status and remaining gates
+## Sanitized handoff baseline status and remaining gates
 
 Phase 1A navigation, bilingual routing, metadata, focus/history, scroll unlocking and inactive actions are retained. Phase 1B has five proposed plans, eight independent regional books, all 40 public prices null, unknown capacities, independent market/plan/language state and isolated synthetic subscription/demo journeys. Phase 2 applies the Navy/Blue/Cyan/Purple/Ice White/White palette with shared semantic tokens, RTL/LTR typography, accessible targets/focus and all 40 routes plus localized 404 styling.
 

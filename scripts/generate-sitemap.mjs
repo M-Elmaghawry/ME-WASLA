@@ -51,10 +51,10 @@ const pages = [
   },
   {
     slug: "pricing",
-    title: { ar: "الأسعار والباقات قيد التجهيز", en: "Plans and Pricing Coming Soon" },
+    title: { ar: "باقات وأسعار مبدئية", en: "Provisional Plans and Pricing" },
     description: {
-      ar: "أسماء الباقات استرشادية فقط؛ الأسعار والمزايا وحدود الاستخدام وشروط الاشتراك غير معتمدة بعد.",
-      en: "Plan names are provisional concepts only. Prices, features, usage limits, and subscription terms are not approved.",
+      ar: "أسعار مصر الشهرية مبدئية وقابلة للتعديل. أسعار الدول الأخرى والخدمات المشمولة وحدود الاستخدام بحاجة إلى تأكيد.",
+      en: "Egyptian monthly prices are provisional and may change. Other markets, included services and usage limits need confirmation.",
     },
   },
   {

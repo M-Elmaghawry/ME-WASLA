@@ -5,13 +5,33 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 import {plans} from '../data/plan-catalog.mjs';
 import {priceBooks} from '../data/public-offers.mjs';
 import {assertPublicCatalog} from '../shared/publication.mjs';
+import {approvedPriceRecords,isApprovedPublicPriceRecord} from '../data/public-price-policy.mjs';
 export const privateCanary='WASLA_PRIVATE_CANARY_D7B831C9';
+// Accept only complete exact approved records, including market/plan/currency/period.
+// Parse primitive fields without executing JavaScript; support JSON and minified JS.
+function maskApprovedRecords(text) {
+  return text.replace(/\{[^{}]*\}/g,object=>{
+    const body=object.slice(1,-1).trim(),record=Object.create(null);
+    const field=/("(?:\\.|[^"\\])*"|[A-Za-z_$][\w$]*)\s*:\s*("(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?|null|true|false)/iy;
+    let at=0;
+    while(at<body.length){
+      field.lastIndex=at;const match=field.exec(body);if(!match)return object;
+      const key=match[1].startsWith('"')?JSON.parse(match[1]):match[1];
+      if(Object.hasOwn(record,key))return object;
+      record[key]=JSON.parse(match[2]);at=field.lastIndex;
+      while(/\s/.test(body[at]||'')&&at<body.length)at++;
+      if(at<body.length){if(body[at]!==',')return object;at++;while(/\s/.test(body[at]||'')&&at<body.length)at++;if(at===body.length)return object;}
+    }
+    return isApprovedPublicPriceRecord(record)?' '.repeat(object.length):object;
+  });
+}
 export function artifactViolations(text) {
   const variants=[privateCanary,encodeURIComponent(privateCanary),Buffer.from(privateCanary).toString('base64')];
   const forbidden=[...variants,'__wasla_mock__','synthetic-policy-v1','wasla@example.invalid','pricing-planning-data','user_transcribed_reference_table','WASLA-PRICING-REFERENCE-DRAFT','phase1b-private/','backendExportAllowed'];
   const hits=forbidden.filter(value=>text.includes(value));
-  if(/\b(?:amountMinor|amount_minor)["']?\s*:\s*[1-9]\d*/.test(text))hits.push('numeric amount');
-  if(/"@type"\s*:\s*"(?:Offer|AggregateOffer)"/.test(text))hits.push('Offer schema');
+  const unauthorized=maskApprovedRecords(text);
+  if(/\b(?:amountMinor|amount_minor|referencePrice|price)["']?\s*:\s*-?\d/.test(unauthorized))hits.push('numeric amount');
+  if(/"@type"\s*:\s*(?:"(?:Offer|AggregateOffer)"|\[[^\]]*"(?:Offer|AggregateOffer)")/.test(text))hits.push('Offer schema');
   if(/\b\d[\d,.]*\s*(?:EGP|SAR|AED|KWD|QAR|BHD|OMR|USD)\b|(?:جنيه|ريال|درهم|دينار)\s*\d/.test(text))hits.push('unapproved monetary text');
   return hits;
 }
@@ -30,6 +50,14 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
   check('negative safe control',artifactViolations('Price to be confirmed; amountMinor:null').length===0);
   check('synthetic structured amount positive control',artifactViolations('{"amountMinor":13742}').includes('numeric amount'));
   check('synthetic monetary text positive control',artifactViolations('<p>137.42 EGP</p>').includes('unapproved monetary text'));
+  for(const record of approvedPriceRecords){
+    check('approved exact public record '+record.planId,artifactViolations(JSON.stringify(record)).length===0);
+    check('approved minified JS record '+record.planId,artifactViolations(JSON.stringify(record).replace(/"(\w+)":/g,'$1:').replace(/9000\b/,'9e3')).length===0);
+    for(const [name,patch]of [['wrong market',{market:'SA'}],['wrong currency',{currency:'SAR'}],['wrong plan',{planId:'other'}],['annual claim',{interval:'year'}],['final quote',{approval:'final'}],['unapproved amount',{amountMinor:13742}],['extra quota',{quota:13742}]])check('reject '+name+' '+record.planId,artifactViolations(JSON.stringify({...record,...patch})).includes('numeric amount'));
+  }
+  check('approved numbers without complete record remain rejected',artifactViolations('{"amountMinor":9000}').includes('numeric amount'));
+  check('canary beside approved record remains rejected',artifactViolations(JSON.stringify(approvedPriceRecords[0])+privateCanary).length>0);
+  check('Offer type array remains rejected',artifactViolations('{"@type":["Product","Offer"]}').includes('Offer schema'));
   const controls=path.resolve(root,'../audit-output/phase1b-isolation-controls');
   const positive=path.join(controls,'positive'),negative=path.join(controls,'negative');
   await fs.mkdir(positive,{recursive:true});await fs.mkdir(negative,{recursive:true});

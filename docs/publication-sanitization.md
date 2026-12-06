@@ -1,5 +1,7 @@
 # Sanitized publication and preservation checks
 
+The subsequent [Egyptian pricing approval](egypt-provisional-pricing.md) supersedes the baseline's all-null monetary display restriction for five exact Egyptian monthly records only. Publication tests now distinguish those complete approved public records from unauthorized amounts and private payloads. All original history/private-file exclusions, synthetic leak controls and non-price readiness gates remain in force. The baseline description below records the earlier sanitization.
+
 The handoff branch begins directly at verified public `origin/main`, `e1e19a897e4900e7ee4179ec425bf51295f29ee7`. Approved Phase 1A/1B/2 source was transferred by a reviewed tracked-file manifest. No merge, cherry-pick or rebase imported the unpublished development history. The original checkout and offline recovery bundle remain private and unchanged.
 
 A browser regression assertion previously embedded unpublished reference figures as a rejection regex. The sanitized assertion instead requires exactly five inactive plan actions, five explicit localized unknown-price labels and no displayed numeric currency amount. It contains no real reference figures. Publication-boundary controls still reject numeric amounts, unauthorized offers, internal payloads, encoded canaries and mock endpoints; additional structured/displayed monetary controls use synthetic values. Public prices/capacities remain null and unspecified.

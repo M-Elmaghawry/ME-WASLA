@@ -9,13 +9,57 @@ import {preferenceKey,preferenceLifetime,readPreference,savePreference,resolvePr
 import {validateLead,normalizePhone} from '../shared/lead-fields.mjs';
 import {requestCopy} from '../data/manual-request-copy.mjs';
 import {escapeHTML} from '../shared/html.mjs';
+import {approvedPriceRecords,isApprovedPublicPriceRecord} from '../data/public-price-policy.mjs';
+import {pricePresentation,priceNotice,comparisonView,planCardsView} from '../ui/pricing-view.mjs';
 const valid=()=>({name:'Synthetic Example',email:'wasla@example.invalid',phone:'',country:'EG',business:'',planId:'start',requestType:'subscription',preferredLanguage:'ar',selectedMarket:'EG',contactPreference:'email',pricePreviewReference:null,privacyAcknowledged:true,privacyPolicyVersion:'synthetic-policy-v1'});
 const check=input=>validateLead(input,{policyVersion:'synthetic-policy-v1'});
-test('exact five provisional plans and 40 unknown public prices/capacities',()=>{
+test('exact five plans, five approved Egyptian amounts and 35 unknown public prices',()=>{
   assert.equal(assertPublicCatalog(plans,priceBooks),true);
   assert.deepEqual(planIds,['start','plus','work','business','unlimited']);
-  assert.equal(Object.values(priceBooks).flatMap(b=>Object.values(b.prices)).filter(p=>p.amountMinor===null).length,40);
+  assert.equal(Object.values(priceBooks).flatMap(b=>Object.values(b.prices)).filter(p=>p.amountMinor===null).length,35);
+  assert.deepEqual(Object.values(priceBooks.EG.prices).map(p=>p.amountMinor),[9000,16000,29000,70000,140000]);
   assert.equal(plans.at(-1).name.en,'Expanded');assert.equal(plans.at(-1).metrics.botSubscribers.value,null);
+});
+test('Egypt monthly display approval never approves fees, quotas or final quotations',()=>{
+  assert.equal(approvedPriceRecords.length,5);
+  for(const p of Object.values(priceBooks.EG.prices))assert.deepEqual({interval:p.interval,previewReference:p.previewReference,taxTreatment:p.taxTreatment,fees:p.fees},{interval:'month',previewReference:null,taxTreatment:null,fees:null});
+  for(const patch of [{amountMinor:13742},{interval:'year'},{previewReference:'binding-quote'},{fees:0},{taxTreatment:'included'},{guaranteed:true}]){
+    const b=structuredClone(priceBooks);Object.assign(b.EG.prices.start,patch);assert.throws(()=>assertPublicCatalog(plans,b));
+  }
+  for(const patch of [{currency:'USD'},{approval:'final'},{version:'other'},{market:'SA'},{exponent:3},{guaranteed:true}]){
+    const b=structuredClone(priceBooks);Object.assign(b.EG,patch);assert.throws(()=>assertPublicCatalog(plans,b));
+  }
+});
+test('every other country stays independently unpriced, including the approved Egyptian numbers',()=>{
+  for(const market of markets.filter(m=>m.id!=='EG'))for(const id of planIds){
+    assert(Object.values(priceBooks[market.id].prices[id]).every(value=>value===null));
+    const b=structuredClone(priceBooks);Object.assign(b[market.id].prices[id],{amountMinor:9000,interval:'month'});assert.throws(()=>assertPublicCatalog(plans,b));
+  }
+});
+test('approved public records require exact context and no additional claims',()=>{
+  for(const record of approvedPriceRecords){
+    assert(isApprovedPublicPriceRecord(record));assert(Object.isFrozen(record));
+    const inherited=Object.assign(Object.create({market:record.market}),record);delete inherited.market;inherited.quota=13742;assert(!isApprovedPublicPriceRecord(inherited));
+    for(const patch of [{market:'SA'},{planId:'other'},{currency:'SAR'},{interval:'year'},{approval:'final'},{approvalId:'unknown'},{amountMinor:13742},{seats:0}])assert(!isApprovedPublicPriceRecord({...record,...patch}));
+  }
+});
+test('bilingual Egyptian cards and comparison share monthly prices and the exact owner disclaimer',()=>{
+  assert.equal(requestCopy.ar.priceDisclaimer,'الأسعار المعروضة مبدئية وقابلة للتعديل قبل الإطلاق الرسمي. يتم تأكيد السعر النهائي والخدمات المشمولة عند تقديم عرض الاشتراك.');
+  assert.equal(requestCopy.en.priceDisclaimer,'Displayed prices are provisional and may change before the official launch. Final pricing and included services will be confirmed in the subscription quotation.');
+  for(const lang of ['ar','en']){
+    const cards=planCardsView(lang,{market:'EG'}),table=comparisonView(lang,{market:'EG'});
+    for(const [i,id]of planIds.entries()){
+      const price=pricePresentation(lang,{market:'EG'},id);
+      assert.equal(price.label,formatMoney([9000,16000,29000,70000,140000][i],'EGP',lang));assert.equal(price.period,requestCopy[lang].monthly);
+      assert(cards.includes(price.label));assert(table.includes(price.label));
+    }
+    assert(priceNotice(lang,{market:'EG'}).includes(requestCopy[lang].priceDisclaimer));
+    assert(table.includes(requestCopy[lang].priceDisclaimer));
+    for(const market of [null,...markets.filter(m=>m.id!=='EG').map(m=>m.id)]){
+      assert.equal(priceNotice(lang,{market}),'');
+      assert(planIds.every(id=>pricePresentation(lang,{market},id).label===requestCopy[lang].price));
+    }
+  }
 });
 test('eight independent immutable market books',()=>{
   assert.equal(markets.length,8);assert.equal(countryCodes.length,249);assert(!countryCodes.includes('INTL'));
@@ -86,6 +130,7 @@ test('privacy boolean/version and client-authoritative prices fail closed',()=>{
   assert(check({...valid(),privacyPolicyVersion:'old'}).errors.privacyPolicyVersion);
   assert(check({...valid(),pricePreviewReference:'unapproved'}).errors.pricePreviewReference);
   assert(check({...valid(),amountMinor:123}).errors.payload);
+  assert(check({...valid(),amountMinor:9000}).errors.payload);
 });
 test('bilingual copy has identical leaf keys',()=>{
   const keys=(v,p='')=>Object.entries(v).flatMap(([k,x])=>x&&typeof x==='object'?keys(x,p+k+'.'):[p+k]);

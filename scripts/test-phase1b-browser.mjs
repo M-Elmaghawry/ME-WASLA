@@ -8,6 +8,8 @@ import {startMockServer} from './fixtures/phase1b-mock-api.mjs';
 import {publicRoutes,localizedPath} from '../shared/route-paths.mjs';
 import {markets} from '../data/market-catalog.mjs';
 import {preferenceKey} from '../shared/pricing-state.mjs';
+import {formatMoney} from '../shared/money.mjs';
+import {requestCopy} from '../data/manual-request-copy.mjs';
 
 const option=(key,fallback)=>{const i=process.argv.indexOf('--'+key);return i<0?fallback:process.argv[i+1];};
 const root=fileURLToPath(new URL('../',import.meta.url)),base=option('base','/ME-WASLA/');
@@ -87,7 +89,8 @@ try {
         check(`five provisional cards and semantic comparison ${lang} ${width}`,await page.locator('.regional-card').count()===5&&await page.locator('table caption').count()===1&&await page.locator('th[scope=row]').count()>=4);
         for(const market of markets){
           await page.locator('#pricing-market').selectOption(market.id);
-          check(`market/currency ${lang} ${width} ${market.id}`,(await page.locator('#selected-currency').innerText())===market.currency&&(await page.locator('.regional-price').allTextContents()).every(t=>t.includes(lang==='ar'?'قيد التأكيد':'to be confirmed')));
+          const expected=market.id==='EG'?[9000,16000,29000,70000,140000].map(amount=>formatMoney(amount,'EGP',lang)):Array(5).fill(requestCopy[lang].price);
+          check(`market/currency ${lang} ${width} ${market.id}`,(await page.locator('#selected-currency').innerText())===market.currency&&JSON.stringify(await page.locator('.regional-price').allTextContents())===JSON.stringify(expected));
         }
         await page.locator('#pricing-market').selectOption('KW');
         await page.locator('[data-select-plan=work]').click();

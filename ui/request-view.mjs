@@ -1,19 +1,21 @@
 import { requestCopy } from '../data/manual-request-copy.mjs';
 import { plans } from '../data/plan-catalog.mjs';
-import { countryCodes, getMarket } from '../data/market-catalog.mjs';
+import { countryCodes } from '../data/market-catalog.mjs';
 import { escapeHTML as e } from '../shared/html.mjs';
 import { validateLead } from '../shared/lead-fields.mjs';
-import { marketOptions } from './pricing-view.mjs';
+import { marketOptions, pricePresentation, priceNotice } from './pricing-view.mjs';
 
 export function requestView(lang,state,context,privacyPath) {
   const t=requestCopy[lang],enabled=context.enabled;
+  const price=pricePresentation(lang,state,state.planId);
+  const pricePreview=price.priced?`<bdi>${e(price.label)}</bdi> · ${e(price.period)}<bdi id="request-preview-currency" class="sr-only">${e(price.currency)}</bdi>`:`${t.price} · <bdi id="request-preview-currency">${e(price.currency)}</bdi>`;
   const field=(name,label,control,required=false)=>`<div class="request-field"><label for="request-${name}">${label}${required?' <span aria-hidden="true">*</span>':''}</label>${control}<span class="field-error" id="error-${name}"></span></div>`;
   const input=(name,type,attributes='')=>`<input id="request-${name}" name="${name}" type="${type}" aria-describedby="error-${name}" ${attributes}>`;
   const select=(name,options,attributes='')=>`<select id="request-${name}" name="${name}" aria-describedby="error-${name}" ${attributes}>${options}</select>`;
   const options=(items,selected)=>items.map(([value,label])=>`<option value="${value}" ${value===selected?'selected':''}>${e(label)}</option>`).join('');
   const countries=new Intl.DisplayNames([lang],{type:'region'});
   const countryOptions=countryCodes.map(id=>[id,countries.of(id)]).sort((a,b)=>a[1].localeCompare(b[1],lang));
-  return `<section class="section regional request-section"><div class="container"><div class="request-overview"><span class="regional-badge">${t.provisional}</span><h2>${state.requestType==='demo'?t.demoTitle:t.subTitle}</h2><p>${state.requestType==='demo'?t.demoHelp:t.subHelp}</p><p>${t.price} · <bdi id="request-preview-currency">${getMarket(state.market)?.currency||'—'}</bdi></p><p>${t.scope}</p></div><form id="contact-form" class="contact-form regional-request" novalidate aria-describedby="contact-availability"><p id="contact-availability" class="request-availability">${enabled?t.mock:t.inactive}</p>${enabled?`<button type="button" id="synthetic-example" class="regional-select">${t.fill}</button>`:''}<div id="request-error-summary" class="request-error-summary" role="alert" tabindex="-1" hidden></div><fieldset class="form-grid" ${enabled?'':'disabled'} aria-label="${t.contactTitle}">
+  return `<section class="section regional request-section"><div class="container"><div class="request-overview"><span class="regional-badge">${t.provisional}</span><h2>${state.requestType==='demo'?t.demoTitle:t.subTitle}</h2><p>${state.requestType==='demo'?t.demoHelp:t.subHelp}</p><p>${pricePreview}</p>${priceNotice(lang,state)}<p>${t.scope}</p></div><form id="contact-form" class="contact-form regional-request" novalidate aria-describedby="contact-availability"><p id="contact-availability" class="request-availability">${enabled?t.mock:t.inactive}</p>${enabled?`<button type="button" id="synthetic-example" class="regional-select">${t.fill}</button>`:''}<div id="request-error-summary" class="request-error-summary" role="alert" tabindex="-1" hidden></div><fieldset class="form-grid" ${enabled?'':'disabled'} aria-label="${t.contactTitle}">
     ${field('requestType',t.type,select('requestType',options([['subscription',t.subTitle],['demo',t.demoTitle]],state.requestType)),true)}
     ${field('planId',t.plan,select('planId',options([['',t.noPlan],...plans.map(p=>[p.id,p.name[lang]])],state.planId)),state.requestType==='subscription')}
     ${field('selectedMarket',t.country,select('selectedMarket',marketOptions(lang,state.market,state.requestType==='demo'?t.noMarket:t.choose)),state.requestType==='subscription')}

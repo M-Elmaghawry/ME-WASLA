@@ -5,7 +5,7 @@ import { priceBooks } from "./data/public-offers.mjs";
 import { assertPublicCatalog } from "./shared/publication.mjs";
 import { requestCopy } from "./data/manual-request-copy.mjs";
 import { resolvePricingState, contextURL, readPreference, savePreference } from "./shared/pricing-state.mjs";
-import { marketControls, planCardsView, comparisonView } from "./ui/pricing-view.mjs";
+import { marketControls, planCardsView, comparisonView, priceNotice } from "./ui/pricing-view.mjs";
 import { requestView, bindRequestView } from "./ui/request-view.mjs";
 import { requestContext } from "./config/public-request-config.mjs";
 import { brandLockup } from "./ui/brand-view.mjs";
@@ -265,13 +265,13 @@ const copy = {
     },
     pricing: {
       eyebrow: "الأسعار والباقات",
-      title: "الأسعار والباقات قيد التجهيز",
-      lead: "أسماء الباقات استرشادية فقط؛ الأسعار والمزايا وحدود الاستخدام وشروط الاشتراك غير معتمدة بعد.",
+      title: "باقات وأسعار مبدئية",
+      lead: "أسعار مصر الشهرية مبدئية وقابلة للتعديل. أسعار الدول الأخرى والخدمات المشمولة وحدود الاستخدام بحاجة إلى تأكيد.",
       soon: "قريبًا",
       contact: "تواصل مع المبيعات",
       plans: ["للبدايات والأعمال الصغيرة", "للأعمال التي تنمو", "للوكالات والفرق"],
       planNames: ["Starter", "Business", "Agency"],
-      note: "قد تتطلب بعض الخدمات إعدادًا خارجيًا؛ ستوضح أي تكاليف منفصلة بعد تحديد المزودين. لا توجد أسعار أو حدود معتمدة حاليًا.",
+      note: "قد تتطلب بعض الخدمات إعدادًا خارجيًا؛ ستوضح أي تكاليف منفصلة بعد تحديد المزودين. أسعار مصر مبدئية؛ الخدمات المشمولة والحدود بحاجة إلى تأكيد.",
       faqTitle: "أسئلة حول الأسعار",
     },
     tutorials: {
@@ -314,7 +314,7 @@ const copy = {
         ["ما هي وصلة؟", "وصلة منصة تسويقية قيد الإعداد، وتهدف إلى مساعدة الأعمال على تنظيم التواصل مع العملاء. سيتم نشر تفاصيل الإمكانات بعد التحقق."],
         ["ما القنوات المدعومة؟", "لا تزال مراجعة القنوات والإمكانات مستمرة. لن نعلن عن قناة قبل التأكد من دعمها ومتطلبات إعدادها."],
         ["هل يمكنني إنشاء حساب الآن؟", "التسجيل غير مفعّل حاليًا. تابع التحديثات أو تواصل معنا للاستفسار."],
-        ["ما أسعار الاشتراك؟", "لم تُعتمد الأسعار أو حدود الباقات بعد. ستجد التفاصيل في صفحة الأسعار عند توفرها."],
+        ["ما أسعار الاشتراك؟", "تظهر أسعار شهرية مبدئية عند اختيار مصر في صفحة الأسعار. تُؤكَّد الأسعار النهائية والخدمات المشمولة في عرض الاشتراك؛ أسعار الدول الأخرى وحدود الباقات بحاجة إلى تأكيد."],
         ["هل توجد رسوم لمزودي الرسائل؟", "قد تفرض خدمات الطرف الثالث رسومًا مستقلة. تختلف حسب المزود والإعداد، وستُوضح أي متطلبات عند تأكيدها."],
         ["كيف تتعامل وصلة مع بياناتي؟", "نلتزم بالشفافية بشأن البيانات. راجع سياسة الخصوصية، وسيتم تحديثها قبل إطلاق الخدمات الفعلية."],
         ["كيف أتواصل مع الدعم؟", "استخدم صفحة التواصل. إرسال النموذج غير متاح حتى ربطه بخدمة استقبال فعلية."],
@@ -403,13 +403,13 @@ const copy = {
     },
     pricing: {
       eyebrow: "Pricing",
-      title: "Plans and Pricing Coming Soon",
-      lead: "Plan names are provisional concepts only. Prices, features, usage limits, and subscription terms are not approved.",
+      title: "Provisional Plans and Pricing",
+      lead: "Egyptian monthly prices are provisional and may change. Other markets, included services and usage limits need confirmation.",
       soon: "Coming soon",
       contact: "Contact Sales",
       plans: ["For individuals and small businesses", "For growing businesses", "For agencies and teams"],
       planNames: ["Starter", "Business", "Agency"],
-      note: "Some services may require external setup; any separate costs will be explained after providers are selected. No prices or limits have been approved.",
+      note: "Some services may require external setup; any separate costs will be explained after providers are selected. Egyptian prices are provisional; included services and limits need confirmation.",
       faqTitle: "Pricing questions",
     },
     tutorials: {
@@ -452,7 +452,7 @@ const copy = {
         ["What is Wasla?", "Wasla is a marketing platform in preparation, intended to help businesses organize customer communication. Capabilities will be published after verification."],
         ["Which channels are supported?", "Channel and capability reviews are ongoing. We will not announce a channel until its support and setup requirements are confirmed."],
         ["Can I create an account now?", "Registration is not active yet. Follow updates or contact us with questions."],
-        ["How much does a subscription cost?", "Plan prices and limits have not been approved yet. Details will be published on the pricing page when available."],
+        ["How much does a subscription cost?", "Select Egypt on the pricing page to view provisional monthly prices. Final pricing and included services are confirmed in the subscription quotation; other markets and usage limits need confirmation."],
         ["Are there messaging provider fees?", "Third-party services may charge separately. Fees vary by provider and setup; requirements will be explained once confirmed."],
         ["How does Wasla handle my data?", "We aim to be transparent about data. Review the Privacy Policy, which will be updated before services launch."],
         ["How can I contact support?", "Use the contact page. Form submissions are unavailable until a real receiving service is connected."],
@@ -599,7 +599,7 @@ function homePage(lang) {
     <section class="section"><div class="container"><div class="feature-spotlight"><div class="spotlight-copy"><span class="eyebrow">${lang === "ar" ? "فكرة الأتمتة" : "AUTOMATION CONCEPT"}</span><h2>${t.home.spotlight}</h2><p>${t.home.spotlightLead}</p><a class="button button-white" href="${localizedPath(lang, "features")}">${t.home.spotlightCta}${icon("arrow")}</a></div><div class="spotlight-flow"><div class="spotlight-node">${icon("message")}<span>${lang === "ar" ? "رسالة واردة" : "Incoming message"}</span></div><div class="spotlight-line"></div><div class="spotlight-node spotlight-node-active">${icon("spark")}<span>${lang === "ar" ? "قاعدة (تصوّر)" : "Rule (concept)"}</span></div><div class="spotlight-line"></div><div class="spotlight-node">${icon("send")}<span>${lang === "ar" ? "ردّ توضيحي" : "Example reply"}</span></div></div></div></div></section>
     <section class="section section-soft"><div class="container"><div class="section-heading centered"><span class="eyebrow">${lang === "ar" ? "كيف تبدأ" : "GETTING STARTED"}</span><h2>${t.home.how}</h2></div><div class="steps-grid">${t.home.steps.map((step, index) => `<article class="step-item"><span class="step-number">0${index + 1}</span><span class="step-line"></span><p>${step}</p></article>`).join("")}</div></div></section>
     <section class="section"><div class="container"><div class="section-heading centered"><span class="eyebrow">${lang === "ar" ? "لمن وصلة؟" : "WHO IT’S FOR"}</span><h2>${t.home.uses}</h2></div><div class="usecase-grid">${t.home.useCases.map((item, index) => `<div class="usecase-card"><span class="usecase-number">0${index + 1}</span><span>${item}</span>${icon("arrow")}</div>`).join("")}</div></div></section>
-    <section class="section section-soft"><div class="container"><div class="section-heading centered"><span class="eyebrow">${t.pricing.eyebrow}</span><h2>${t.pricing.title}</h2><p>${t.pricing.lead}</p></div><div class="regional"><p id="pricing-availability" class="request-availability">${requestCopy[lang].inactive}</p><div class="pricing-grid regional-grid">${planCards(lang,true)}</div></div><div class="center-action">${a(lang, "pricing", `${t.misc.learn}${icon("arrow")}`, "text-link link-arrow")}</div></div></section>
+    <section class="section section-soft"><div class="container"><div class="section-heading centered"><span class="eyebrow">${t.pricing.eyebrow}</span><h2>${t.pricing.title}</h2><p>${t.pricing.lead}</p></div><div class="regional"><p id="pricing-availability" class="request-availability">${requestCopy[lang].inactive}</p>${priceNotice(lang,pricingState)}<div class="pricing-grid regional-grid">${planCards(lang,true)}</div></div><div class="center-action">${a(lang, "pricing", `${t.misc.learn}${icon("arrow")}`, "text-link link-arrow")}</div></div></section>
     <section class="section"><div class="container learning-preview"><div><span class="eyebrow">${t.tutorials.eyebrow}</span><h2>${t.home.tutorials}</h2><p>${t.home.tutorialsLead}</p></div><div class="empty-tutorial">${icon("play")}<div><b>${t.tutorials.empty}</b><span>${t.tutorials.emptyLead}</span></div><a href="${localizedPath(lang, "tutorials")}" aria-label="${t.nav.tutorials}">${icon("arrow")}</a></div></div></section>
     ${faqSection(lang, faqs, true)}
     <section class="section section-final"><div class="container final-cta"><div><span class="eyebrow">${lang === "ar" ? "خطوتك القادمة" : "YOUR NEXT STEP"}</span><h2>${t.home.finalTitle}</h2><p>${t.home.finalLead}</p></div><a class="button button-white" href="${localizedPath(lang, "contact")}">${t.misc.contact}${icon("arrow")}</a><div class="final-glow"></div></div></section>
@@ -634,7 +634,7 @@ function featuresPage(lang) {
 function planCards(lang,compact=false){return planCardsView(lang,pricingState,{...requestCapabilities,compact,contactPath:localizedPath(lang,"contact")});}
 function pricingPage(lang){
 const t=requestCopy[lang];
-return `<main class="regional">${pageHero(lang,t.eyebrow,t.title,t.lead)}<section class="section"><div class="container">${marketControls(lang,pricingState,rememberMarket)}<h2 class="pricing-section-title">${t.compare}</h2><p id="pricing-availability" class="request-availability">${requestCapabilities.enabled?t.mock:t.inactive}</p><div class="pricing-grid regional-grid">${planCards(lang)}</div><div class="regional-demo">${requestCapabilities.enabled?`<a class="button regional-secondary" href="${escapeHTML(contextURL(localizedPath(lang,"contact"),{...pricingState,requestType:"demo"}))}">${t.demo}</a>`:`<button class="button regional-secondary" type="button" disabled aria-describedby="pricing-availability">${t.demo}</button>`}</div>${comparisonView(lang,pricingState)}<p class="regional-note">${t.note}</p><div class="regional-policies">${["privacy","terms","refund"].map(p=>a(lang,p,copy[lang].legal[p][0])).join("")}</div></div></section>${faqSection(lang,copy[lang].faq.items.slice(3,6),false)}</main>`;
+return `<main class="regional">${pageHero(lang,t.eyebrow,t.title,t.lead)}<section class="section"><div class="container">${marketControls(lang,pricingState,rememberMarket)}<h2 class="pricing-section-title">${t.compare}</h2><p id="pricing-availability" class="request-availability">${requestCapabilities.enabled?t.mock:t.inactive}</p>${priceNotice(lang,pricingState)}<div class="pricing-grid regional-grid">${planCards(lang)}</div><div class="regional-demo">${requestCapabilities.enabled?`<a class="button regional-secondary" href="${escapeHTML(contextURL(localizedPath(lang,"contact"),{...pricingState,requestType:"demo"}))}">${t.demo}</a>`:`<button class="button regional-secondary" type="button" disabled aria-describedby="pricing-availability">${t.demo}</button>`}</div>${comparisonView(lang,pricingState)}<p class="regional-note">${t.note}</p><div class="regional-policies">${["privacy","terms","refund"].map(p=>a(lang,p,copy[lang].legal[p][0])).join("")}</div></div></section>${faqSection(lang,copy[lang].faq.items.slice(3,6),false)}</main>`;
 }
 
 function tutorialsPage(lang) {
