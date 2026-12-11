@@ -17,8 +17,8 @@ const manifest=JSON.parse(await fs.readFile(path.join(root,manifestPath),'utf8')
 const digest=text=>createHash('sha256').update(text.replace(/\r\n/g,'\n')).digest('hex');
 const tests=[],check=(name,pass)=>tests.push({name,status:pass?'PASS':'FAIL'});
 const files=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
-const allowed=new Set([...Object.keys(manifest.files),manifestPath,'docs/cross-device-handoff.md']);
-check('source inventory is confined to the reviewed manifest and handoff',files.every(file=>allowed.has(file)));
+const allowed=new Set([...Object.keys(manifest.files),manifestPath]);
+check('source inventory is confined to the reviewed manifest',files.every(file=>allowed.has(file)));
 check('source manifest has valid paths and SHA-256 entries',Object.entries(manifest.files).every(([file,hash])=>!path.isAbsolute(file)&&!file.split('/').includes('..')&&/^[a-f0-9]{64}$/.test(hash)));
 for(const [file,hash] of Object.entries(manifest.files)){
   let bytes;try{bytes=await fs.readFile(path.join(root,file),'utf8');}catch{bytes='';}

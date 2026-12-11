@@ -1,6 +1,6 @@
 # Approved Egyptian monthly display
 
-Owner decision, 6 December 2026. This changes the public display policy on the sanitized lineage based at `be5d10078e0c6b0cf73c04ffd45e36bb2c91bf1d`. It does not authorize recovering, merging or pushing earlier private development history. This task produces a local reviewed commit; merge and deployment require separate authorization.
+Owner decision, 6 December 2026, implemented in the public lineage by `f1c9da8ca379c788386c59d58b13ba0459343ba1`. The approval does not authorize recovering, merging or pushing earlier private development history. Further publication requires a separate release decision.
 
 | Plan ID | Provisional EGP per month |
 | --- | ---: |

@@ -1,6 +1,8 @@
 # Wasla production asset dependency
 
-The official names are **وصلة** and **Wasla**. The approved concept is the rounded assistant robot integrated with a geometric W. No approved reference image or production export was found in the project, sibling audit assets, Codex attachments, or the searched Downloads, Desktop, Pictures and Documents locations. A filename search of the coding workspace found no Wasla logo/vector export. This is a bounded local search, not a claim about every disk or cloud account.
+The official names are **وصلة** and **Wasla**. The approved concept is the rounded assistant robot integrated with a geometric W. The owner's private Illustrator master and nine 2835 × 2835 PNG variants have been located and remain preserved outside this source. Production integration is still pending; do not recreate the approved drawing. Validate vector geometry, tight bounds, export profiles and the specifications below before integration. The private brand notes name Metropolis/Kufam; the current site retains Inter/Cairo, with no typography change authorized by cleanup.
+
+Four supplied SVG exports remain unchanged in `public/brand/` at the owner's request. They are copied as static build assets but are not wired into the null registry or metadata. Their fills differ from the approved UI primitives; export/palette review and rendering integration are deferred. Their presence does not establish a complete validated delivery set.
 
 The existing three-bar symbol is retained temporarily. It is not the approved robot/W. No generic robot, generated replacement, auto-trace, screenshot crop, speculative asset URL or new social image is shipped. The retained CSS symbol uses the approved purple accent; the surrounding wordmark uses Navy on light surfaces and White in the footer.
 
@@ -10,7 +12,7 @@ The current baseline has no favicon, app icon or `og:image`. These remain absent
 
 ## Illustrator export specification
 
-Use the actual approved drawing as the source. If only a concept raster exists, obtain the owner's original vector or have a designer redraw it for approval in Illustrator; do not auto-trace it into production.
+Use the located approved Illustrator drawing as the source. Do not substitute a concept raster, auto-trace or generated replacement.
 
 | Export | Required files and geometry | Usage |
 | --- | --- | --- |
