@@ -18,11 +18,11 @@ Ordinary request fields/submission, demo booking, login, registration, payments 
 
 ## Identity and remaining work
 
-`ui/brand-tokens.css` owns the approved Navy `#0B1F66`, Blue `#2563EB`, Cyan `#06D6D0`, Purple `#8B5CF6` and Ice `#F3F6FF`, with derived accessible surfaces/text/status colors. Cairo/Inter typography is retained. The temporary CSS symbol remains; `config/brand-assets.mjs` entries are null. The original private Illustrator master and raster exports have been located; final validated exports and logo/favicon/social integration remain pending. Use the [asset specification](docs/phase-2-brand-assets.md); do not recreate the approved drawing.
+`ui/brand-tokens.css` owns the approved Navy `#0B1F66`, Blue `#2563EB`, Cyan `#06D6D0`, Purple `#8B5CF6` and Ice `#F3F6FF`, with derived accessible surfaces/text/status colors. Cairo/Inter typography is retained. The approved bilingual Robot/W lockups now render in the header and footer; the SVG favicon is active. Use the [asset specification](docs/phase-2-brand-assets.md) and [integration report](docs/brand-release.md); do not recreate the approved drawing.
 
-Four supplied SVG exports remain unchanged in `public/brand/` at the owner's request. Vite copies them into build output, but the null registry and page metadata do not activate them. Their artwork colors differ from the approved UI primitives; export/palette review and rendering integration are deferred. Do not recolor them during cleanup.
+Four supplied SVG exports are inventoried in the integration report. With the owner's explicit approval, only the two lockup viewBoxes are trimmed; all drawing paths and colors remain unchanged. The supplied artwork palette differs from the UI primitives and is retained with approval. No missing raster or social artwork is generated.
 
-Known work: English header overflow at **821/850px** (856px document width in offline checks), useful feature/tutorial content, mobile comparison density, JavaScript-dependent marketing content, final favicon/social images, real-font/device/screen-reader verification and approved legal/retention details. Cleanup does not fix or waive these issues.
+The English header overflow at **821/850px** is resolved by a dedicated 980px navigation breakpoint, synchronized with menu behavior. Page layout breakpoints remain unchanged. Remaining work includes useful feature/tutorial content, mobile comparison density, JavaScript-dependent marketing content, missing raster/app/social exports, physical-device/screen-reader verification and approved legal/retention details.
 
 Primary conversion target: **book a demo or request an early trial**. Next steps are an approved private receiving service, server validation/abuse controls/idempotency, consent/retention/access rules, notification email with delivery/retry monitoring, synthetic staging acceptance, then separately authorized collection. Backend boot/authentication/tenant isolation/integrations/quotas and demo readiness must be verified before commercial capability claims or activation.
 
@@ -48,12 +48,13 @@ npm.cmd run test:publication -- --output ../audit-output/current-project-publica
 $env:PLAYWRIGHT_BROWSER = 'msedge'
 npm.cmd run test:browser -- --base /ME-WASLA/ --output ../audit-output/current-project-routes.json
 npm.cmd run test:mock -- --base /ME-WASLA/ --output ../audit-output/current-project-mock.json --screenshots ../audit-output/current-project-mock-screenshots
-node scripts/test-phase2-brand.mjs --base /ME-WASLA/ --output ../audit-output/current-project-brand.json --screenshots ../audit-output/current-project-brand-screenshots
+node scripts/test-phase2-brand.mjs --base /ME-WASLA/ --output .cache/brand-release/design.json --screenshots .cache/brand-release/design
+node scripts/test-brand-release.mjs --base /ME-WASLA/
 ```
 
-Repeat build/metadata/publication/ordinary/mock/brand checks with `SITE_BASE_PATH=/`, `--base /` and separate `current-root-*` results. Restore the project-base build afterward. Do not overwrite dist while a suite is reading it. Supplement the ordinary route matrix with `--widths 375,390,768,800,820,821,850,900,1024,1440`; the known intermediate-width English overflow remains a failure, not an accepted pass. Standard widths are 375/390/768/1024/1440. `--allow-fonts` optionally permits real Google Fonts in the ordinary suite; offline semantic/contrast checks do not certify WCAG or physical-device behavior.
+Repeat build/metadata/publication/ordinary/mock/brand checks with `SITE_BASE_PATH=/`, `--base /` and separate `current-root-*` results. Restore the project-base build afterward. Do not overwrite dist while a suite is reading it. Use `--widths 320,375,390,768,800,820,821,850,900,980,981,1024,1440` to cover the original defect and both sides of the new breakpoint. Standard widths are 375/390/768/1024/1440. `--allow-fonts` optionally permits real Google Fonts in the ordinary suite; offline semantic/contrast checks do not certify WCAG or physical-device behavior.
 
-Scope entry points retain all runtime invariants and reviewed normalized hashes in `config/approved-source-manifest.json`. Review intentional source changes before updating only affected entries; never regenerate hashes to conceal drift. The [publication policy](docs/publication-sanitization.md) explains private data/history boundaries. Generated results, screenshots, profiles, mock builds, dependencies, credentials and recovery archives stay outside tracked source.
+Scope entry points retain all runtime invariants and reviewed normalized hashes in `config/approved-source-manifest.json`. Review intentional source changes before updating only affected entries; never regenerate hashes to conceal drift. The [publication policy](docs/publication-sanitization.md) explains private data/history boundaries. Generated results, screenshots, profiles and mock builds stay in ignored `.cache/brand-release/` or an explicitly selected local output directory. Dependencies, credentials and recovery archives stay outside tracked source.
 
 ## Commits and publication
 

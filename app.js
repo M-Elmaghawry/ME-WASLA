@@ -754,7 +754,7 @@ function render({ focusContent = false } = {}) {
   if (focusContent) main.focus({ preventScroll: true });
 }
 
-const mobileLayout = window.matchMedia("(max-width: 820px)");
+const mobileLayout = window.matchMedia("(max-width: 980px)");
 
 function setMenuOpen(open, { restoreFocus = false } = {}) {
   const toggle = document.querySelector(".mobile-menu-toggle");

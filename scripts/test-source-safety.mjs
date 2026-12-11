@@ -32,7 +32,7 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
   check('approved number in unauthorized regional record positive control',artifactViolations(JSON.stringify({...approvedPriceRecords[0],market:'SA'})).includes('numeric amount'));
   for(const [name,value] of [['plain',privateCanary],['encoded',Buffer.from(privateCanary).toString('base64')],['structured synthetic price',JSON.stringify({amountMinor:13742})],['displayed synthetic price','137.42 EGP'],['Offer schema',JSON.stringify({'@type':'Offer'})]])check('artifact positive control '+name,artifactViolations(value).length>0);
   const counts={pass:tests.filter(t=>t.status==='PASS').length,fail:tests.filter(t=>t.status==='FAIL').length,blocked:0,skipped:0};
-  const output=path.resolve(root,'../audit-output/handoff-source-safety.json');
+  const output=path.resolve(root,'.cache/brand-release/handoff-source-safety.json');
   await fs.mkdir(path.dirname(output),{recursive:true});await fs.writeFile(output,JSON.stringify({counts,files:files.length,tests,limitations:'Known signatures and conservative review rules; protected real-reference checks run separately outside the repository. Synthetic fixtures remain source-only.'},null,2)+'\n');
   console.log(JSON.stringify({counts,files:files.length,failures:tests.filter(t=>t.status==='FAIL')},null,2));
   if(counts.fail)process.exitCode=1;

@@ -172,7 +172,7 @@ try {
 
     for (const lang of ["ar", "en"]) {
       const href = (p) => localizedPath(base, lang, p);
-      for (const width of [375,390,768,820]) {
+      for (const width of [320,375,390,768,800,820,821,850,900,980]) {
         await page.setViewportSize({ width, height: 844 });
         await visit(href("about"));
         await page.locator(".mobile-menu-toggle").click();

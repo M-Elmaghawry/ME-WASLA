@@ -58,7 +58,7 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
   check('approved numbers without complete record remain rejected',artifactViolations('{"amountMinor":9000}').includes('numeric amount'));
   check('canary beside approved record remains rejected',artifactViolations(JSON.stringify(approvedPriceRecords[0])+privateCanary).length>0);
   check('Offer type array remains rejected',artifactViolations('{"@type":["Product","Offer"]}').includes('Offer schema'));
-  const controls=path.resolve(root,'../audit-output/phase1b-isolation-controls');
+  const controls=path.resolve(root,'.cache/brand-release/isolation-controls');
   const positive=path.join(controls,'positive'),negative=path.join(controls,'negative');
   await fs.mkdir(positive,{recursive:true});await fs.mkdir(negative,{recursive:true});
   for(const extension of ['html','js','json','map'])await fs.writeFile(path.join(positive,'canary.'+extension),privateCanary);

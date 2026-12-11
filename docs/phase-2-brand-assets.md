@@ -1,14 +1,10 @@
-# Wasla production asset dependency
+# Wasla production assets
 
-The official names are **وصلة** and **Wasla**. The approved concept is the rounded assistant robot integrated with a geometric W. The owner's private Illustrator master and nine 2835 × 2835 PNG variants have been located and remain preserved outside this source. Production integration is still pending; do not recreate the approved drawing. Validate vector geometry, tight bounds, export profiles and the specifications below before integration. The private brand notes name Metropolis/Kufam; the current site retains Inter/Cairo, with no typography change authorized by cleanup.
+The approved Robot/W bilingual light and white inverse lockups and SVG favicon are integrated. See [the current inventory and release review](brand-release.md). The owner approved preserving the supplied SVG colors and trimming only the two lockup viewBoxes. No paths, proportions or fills were changed. Cairo/Inter remain unchanged.
 
-Four supplied SVG exports remain unchanged in `public/brand/` at the owner's request. They are copied as static build assets but are not wired into the null registry or metadata. Their fills differ from the approved UI primitives; export/palette review and rendering integration are deferred. Their presence does not establish a complete validated delivery set.
+`config/brand-assets.mjs` selects the supplied full lockups, shared by Arabic and English because each contains both outlined names. `ui/brand-view.mjs` omits an extra visible wordmark and uses one localized brand/home link label with decorative image alt text. If a logo registry entry is absent, localized text is the safe fallback.
 
-The existing three-bar symbol is retained temporarily. It is not the approved robot/W. No generic robot, generated replacement, auto-trace, screenshot crop, speculative asset URL or new social image is shipped. The retained CSS symbol uses the approved purple accent; the surrounding wordmark uses Navy on light surfaces and White in the footer.
-
-`config/brand-assets.mjs` is the integration registry. All entries remain null. `ui/brand-view.mjs` renders the same fallback symbol in the header, mobile navigation header and footer. Each linked lockup has the localized brand/home accessible name. Future symbol images are decorative (`alt=""`) beside the visible name, with intrinsic dimensions to reserve layout space. Asset paths must be relative to `public/`, with no leading slash, so both hosting bases work.
-
-The current baseline has no favicon, app icon or `og:image`. These remain absent pending approved exports. Existing bilingual social titles/descriptions and site names are preserved. Registry entries for icons/social images are reserved integration points; adding files alone does not activate metadata. That later wiring must include localized static HTML, runtime language changes and both base paths.
+The SVG favicon uses a Vite base-prefixed public URL in every generated document. Raster favicons, Apple touch icons, 192/512 app icons and Arabic/English social images remain missing. Private Illustrator masters and commercial planning data remain outside production source. The specification below is the outstanding export contract, not permission to generate substitutes.
 
 ## Illustrator export specification
 
